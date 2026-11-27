@@ -65,7 +65,7 @@ const QUESTIONS = [
   {
     key: "move",
     title: "移動方法は？",
-    options: ["徒歩", "車", "公共交通"]
+    options: ["徒歩", "車", "自転車", "電車"]
   }
 ];
 
