@@ -1,202 +1,312 @@
+/* =========================================================
+   ともり：独立した地図画面
+   ・コース画面内の #map には触れない
+   ・地図タブの #main-map だけを管理する
+   ========================================================= */
 
-async function initMap() {
-    if (!document.getElementById("map")) return;
+(() => {
+  // 自分のPCでAPIを動かす場合。チーム共有サーバーを使う場合はURLを変更。
+  const API_BASE_URL = "http://localhost:5157/api";
+  const DEFAULT_CENTER = { lat: 37.3980, lng: 140.3881 };
+  const VISIT_LOG_KEY = "tomoriVisitedPath_v1";
 
-    // 郡山駅の座標
-    const centerLatLng = {
-        lat: 37.3980,
-        lng: 140.3881
-    };
+  let mainMap = null;
+  let mapReady = false;
+  let shops = [];
+  let shopMarkers = [];
+  let visitedPolyline = null;
+  let gpsWatchId = null;
+  let currentMode = "discover";
+  let infoWindow = null;
+  let path = loadPath();
 
-    const map = new google.maps.Map(
-        document.getElementById("map"),
-        {
-            zoom: 13,
-            center: centerLatLng // defaultLatLng から修正
-        }
-    );
+  const $ = (selector) => document.querySelector(selector);
 
-    // =====================================
-    // 2. 地域情報を取得
-    // =====================================
+  function loadPath() {
     try {
-        const areaResponse = await fetch(
-            "https://localhost:7028/api/Areas"
-        );
+      const saved = JSON.parse(localStorage.getItem(VISIT_LOG_KEY) || "[]");
+      return Array.isArray(saved) ? saved : [];
+    } catch {
+      return [];
+    }
+  }
 
-        if (!areaResponse.ok) {
-            throw new Error("地域情報の取得に失敗しました");
-        }
+  function savePath() {
+    // ブラウザ内だけに保存。API/DBには送信しない。
+    localStorage.setItem(VISIT_LOG_KEY, JSON.stringify(path));
+  }
 
-        const areas = await areaResponse.json();
+  function escapeHtml(value) {
+    return String(value ?? "").replace(/[&<>"']/g, ch => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[ch]);
+  }
 
-        const koriyama = areas.find(
-            area => area.name === "郡山市"
-        );
+  function mapsAvailable() {
+    return !!(window.google && google.maps);
+  }
 
-        if (koriyama) {
-            map.setCenter({
-                lat: Number(koriyama.lat),
-                lng: Number(koriyama.lng)
-            });
-        }
+  window.initMapCallback = function () {
+    // Google Maps 読み込み完了後。地図タブが開いていれば初期化する。
+    if (document.querySelector("#screen-map.active")) {
+      window.initMainMap();
+    }
+  };
 
-        console.log("地域情報を取得しました", areas);
+  window.initMainMap = async function () {
+    const mapElement = $("#main-map");
+    if (!mapElement) return;
 
-    } catch (error) {
-        console.error("地域APIエラー:", error);
+    if (!mapsAvailable()) {
+      mapElement.innerHTML = '<p style="padding:20px;font-size:13px;">地図を読み込み中です。少し待ってから地図タブを開き直してください。</p>';
+      return;
     }
 
-    // =====================================
-    // 3. 店舗情報を取得
-    // =====================================
+    if (!mainMap) {
+      mainMap = new google.maps.Map(mapElement, {
+        center: DEFAULT_CENTER,
+        zoom: 13,
+        mapTypeControl: false,
+        streetViewControl: false,
+        fullscreenControl: false
+      });
+      infoWindow = new google.maps.InfoWindow();
+      mapReady = true;
+      await loadAreaCenter();
+      await loadShops();
+      applyMode();
+      drawVisitedPath();
+    } else {
+      google.maps.event.trigger(mainMap, "resize");
+      applyMode();
+    }
+  };
+
+  async function loadAreaCenter() {
     try {
-        const response = await fetch(
-            "https://localhost:7028/api/Shops"
-        );
-
-        if (!response.ok) {
-            throw new Error("店舗情報の取得に失敗しました");
-        }
-
-        const shops = await response.json();
-
-        // 店舗の種類を日本語に変換
-        const kindLabels = {
-            hanbai: "販売",
-            shokuji: "食事",
-            izakaya: "居酒屋"
-        };
-
-        // 店舗ごとにマーカーを設置
-        shops.forEach(shop => {
-            const marker = new google.maps.Marker({
-                position: {
-                    lat: Number(shop.lat),
-                    lng: Number(shop.lng)
-                },
-                map: map,
-                title: shop.name
-            });
-
-            // 料理一覧を作成
-            const foodList =
-                Array.isArray(shop.foods) && shop.foods.length > 0
-                    ? shop.foods
-                        .map(food => `<li>${food}</li>`)
-                        .join("")
-                    : "<li>料理情報はありません</li>";
-
-            // 店舗詳細を作成
-            const infoWindow = new google.maps.InfoWindow({
-                content: `
-                    <div style="
-                        padding: 10px;
-                        min-width: 220px;
-                        max-width: 300px;
-                        font-family: sans-serif;
-                    ">
-                        <h3 style="
-                            margin: 0 0 12px;
-                            font-size: 18px;
-                            color: #333;
-                        ">
-                            ${shop.name}
-                        </h3>
-
-                        <p style="margin: 6px 0;">
-                            <strong>住所：</strong><br>
-                            ${shop.address || "住所は未登録です"}
-                        </p>
-
-                        <p style="margin: 6px 0;">
-                            <strong>店舗の種類：</strong>
-                            ${kindLabels[shop.kind] || shop.kind}
-                        </p>
-
-                        <p style="margin: 6px 0;">
-                            <strong>店舗コメント：</strong><br>
-                            ${shop.comment || "コメントはありません"}
-                        </p>
-
-                        <hr>
-
-                        <strong>取り扱い郷土料理</strong>
-
-                        <ul style="
-                            padding-left: 20px;
-                            margin-bottom: 5px;
-                        ">
-                            ${foodList}
-                        </ul>
-                    </div>
-                `
-            });
-
-            // マーカーをクリックしたとき
-            marker.addListener("click", () => {
-                infoWindow.open({
-                    anchor: marker,
-                    map: map
-                });
-            });
+      const response = await fetch(`${API_BASE_URL}/Areas`);
+      if (!response.ok) throw new Error(`Areas API: ${response.status}`);
+      const areas = await response.json();
+      const koriyama = areas.find(area => area.name === "郡山市");
+      if (koriyama) {
+        mainMap.setCenter({
+          lat: Number(koriyama.lat),
+          lng: Number(koriyama.lng)
         });
-
-        console.log("店舗情報を取得しました", shops);
-
+      }
     } catch (error) {
-        console.error("店舗APIエラー:", error);
+      console.warn("地域情報を取得できませんでした。郡山駅を中心に表示します。", error);
     }
-}
+  }
 
-// =====================================
-// 4. 住所から緯度・経度を取得
-// 国土地理院API
-// =====================================
-async function geocodeShopAddresses() {
-    const shops = [
-        { name: "安兵衛（大町店）", address: "福島県郡山市大町1-3-12" },
-        { name: "正月荘", address: "福島県郡山市大槻町字水門東1-20" },
-        { name: "おうせ茶屋", address: "福島県郡山市逢瀬町河内字東長倉1-1" },
-        { name: "もりっしゅ", address: "福島県郡山市燧田195" },
-        { name: "鶴我", address: "福島県郡山市大町1-2-18" },
-        { name: "枡はん", address: "福島県郡山市本町1-14-3" },
-        { name: "めん処 成", address: "福島県郡山市朝日1-7-12" },
-        { name: "郡山中華そば しょうや", address: "福島県郡山市大槻町字御十日1-1" },
-        { name: "しのや", address: "福島県郡山市駅前2-6-3" },
-        { name: "くしぜん", address: "福島県郡山市大町1-4-16" },
-        { name: "珍満", address: "福島県郡山市駅前2-7-19" },
-        { name: "村さ来（桑野店）", address: "福島県郡山市桑野3-11-13" },
-        { name: "美日庵", address: "福島県郡山市富田東5-101" },
-        { name: "クッチーナ", address: "福島県郡山市並木3-6-8" }
-    ];
-
-    const results = [];
-    console.log("住所から緯度・経度を取得します");
-
-    for (const shop of shops) {
-        try {
-            const url =
-                "https://msearch.gsi.go.jp/address-search/AddressSearch?q=" +
-                encodeURIComponent(shop.address);
-
-            const response = await fetch(url);
-            const data = await response.json();
-
-            if (data && data.length > 0) {
-                const [lng, lat] = data[0].geometry.coordinates;
-                results.push({ name: shop.name, lat, lng });
-            }
-        } catch (error) {
-            console.error(`${shop.name} の取得エラー:`, error);
-        }
+  async function loadShops() {
+    try {
+      const response = await fetch(`${API_BASE_URL}/Shops`);
+      if (!response.ok) throw new Error(`Shops API: ${response.status}`);
+      shops = await response.json();
+      renderShopMarkers();
+    } catch (error) {
+      console.error("店舗情報の取得に失敗しました:", error);
+      const status = $("#lit-status");
+      if (status) status.textContent = "店舗情報を取得できません。APIが起動しているか確認してください。";
     }
+  }
 
-    console.log("取得結果:", results);
-    return results;
-}
-// =====================================
-// 5. Consoleから呼び出せるようにする
-// =====================================
+  function clearShopMarkers() {
+    shopMarkers.forEach(marker => marker.setMap(null));
+    shopMarkers = [];
+  }
 
-window.geocodeShopAddresses = geocodeShopAddresses;
+  function renderShopMarkers() {
+    if (!mainMap) return;
+    clearShopMarkers();
+
+    const keyword = ($("#map-shop-search")?.value || "").trim().toLowerCase();
+    shops.forEach(shop => {
+      const lat = Number(shop.lat);
+      const lng = Number(shop.lng);
+      if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
+
+      const foods = Array.isArray(shop.foods) ? shop.foods : [];
+      const searchText = `${shop.name || ""} ${foods.map(food =>
+        typeof food === "string" ? food : food.name || ""
+      ).join(" ")}`.toLowerCase();
+      if (keyword && !searchText.includes(keyword)) return;
+
+      const marker = new google.maps.Marker({
+        position: { lat, lng },
+        map: mainMap,
+        title: shop.name || "店舗"
+      });
+
+      const foodNames = foods.map(food =>
+        typeof food === "string" ? food : food.name || ""
+      ).filter(Boolean);
+
+      const content = `
+        <div style="max-width:260px;padding:8px;font-family:sans-serif;">
+          <h3 style="margin:0 0 8px;font-size:16px;">${escapeHtml(shop.name || "店舗")}</h3>
+          <p style="margin:5px 0;font-size:12px;">住所：${escapeHtml(shop.address || "未登録")}</p>
+          <p style="margin:5px 0;font-size:12px;">種類：${escapeHtml(shop.kind || "未登録")}</p>
+          <p style="margin:5px 0;font-size:12px;">${escapeHtml(shop.comment || "コメントはありません")}</p>
+          <hr style="margin:8px 0;">
+          <strong style="font-size:12px;">取り扱い料理</strong>
+          <p style="margin:5px 0;font-size:12px;">${foodNames.length ? foodNames.map(escapeHtml).join("・") : "料理情報はありません"}</p>
+        </div>`;
+
+      marker.addListener("click", () => {
+        infoWindow.setContent(content);
+        infoWindow.open({ anchor: marker, map: mainMap });
+      });
+      shopMarkers.push(marker);
+    });
+  }
+
+  function applyMode() {
+    document.querySelectorAll("[data-map-mode]").forEach(button => {
+      button.classList.toggle("active", button.dataset.mapMode === currentMode);
+    });
+
+    const litInfo = $("#lit-info");
+    if (litInfo) litInfo.hidden = currentMode !== "lit";
+
+    if (currentMode === "discover") {
+      mainMap.setOptions({ styles: [] });
+      renderShopMarkers();
+    } else {
+      clearShopMarkers();
+      mainMap.setOptions({
+        styles: [
+          { elementType: "geometry", stylers: [{ color: "#171923" }] },
+          { elementType: "labels.text.fill", stylers: [{ color: "#c8c3b8" }] },
+          { elementType: "labels.text.stroke", stylers: [{ color: "#171923" }] },
+          { featureType: "road", elementType: "geometry", stylers: [{ color: "#393746" }] },
+          { featureType: "water", elementType: "geometry", stylers: [{ color: "#101b2a" }] },
+          { featureType: "poi", elementType: "geometry", stylers: [{ color: "#252638" }] }
+        ]
+      });
+      drawVisitedPath();
+    }
+    updateLitStatus();
+  }
+
+  function drawVisitedPath() {
+    if (!mainMap || !mapsAvailable()) return;
+    if (visitedPolyline) visitedPolyline.setMap(null);
+    visitedPolyline = null;
+    if (path.length < 2) return;
+
+    visitedPolyline = new google.maps.Polyline({
+      path: path.map(point => ({ lat: point.lat, lng: point.lng })),
+      geodesic: true,
+      strokeColor: "#ffd36a",
+      strokeOpacity: 1,
+      strokeWeight: 7,
+      map: mainMap,
+      zIndex: 10
+    });
+
+    // ぼんやりした光の縁取り
+    new google.maps.Polyline({
+      path: path.map(point => ({ lat: point.lat, lng: point.lng })),
+      geodesic: true,
+      strokeColor: "#ffb84d",
+      strokeOpacity: 0.28,
+      strokeWeight: 15,
+      map: mainMap,
+      zIndex: 9
+    });
+  }
+
+  function updateLitStatus(message) {
+    const status = $("#lit-status");
+    if (!status) return;
+    if (message) {
+      status.textContent = message;
+    } else if (gpsWatchId !== null) {
+      status.textContent = `GPS記録中：${path.length}地点を記録しています。`;
+    } else {
+      status.textContent = `保存済み：${path.length}地点。記録を開始すると歩いた道をこの端末に保存します。`;
+    }
+  }
+
+  function startRecording() {
+    if (!navigator.geolocation) {
+      updateLitStatus("このブラウザでは位置情報を利用できません。");
+      return;
+    }
+    if (gpsWatchId !== null) return;
+
+    gpsWatchId = navigator.geolocation.watchPosition(position => {
+      const point = {
+        lat: position.coords.latitude,
+        lng: position.coords.longitude,
+        at: Date.now()
+      };
+      const previous = path[path.length - 1];
+
+      // 数メートル以上移動した場合だけ追加して記録量を抑える
+      if (!previous || distanceMeters(previous, point) >= 8) {
+        path.push(point);
+        if (path.length > 5000) path = path.slice(-5000);
+        savePath();
+        drawVisitedPath();
+        if (path.length === 1 && mainMap) mainMap.setCenter(point);
+        updateLitStatus();
+      }
+    }, error => {
+      console.error("GPSエラー:", error);
+      stopRecording();
+      updateLitStatus("位置情報を取得できませんでした。ブラウザの位置情報許可とHTTPS接続を確認してください。");
+    }, {
+      enableHighAccuracy: true,
+      maximumAge: 5000,
+      timeout: 15000
+    });
+
+    updateLitStatus("GPS記録を開始しました。移動中は位置情報を使用します。");
+  }
+
+  function stopRecording() {
+    if (gpsWatchId !== null) {
+      navigator.geolocation.clearWatch(gpsWatchId);
+      gpsWatchId = null;
+    }
+    updateLitStatus("GPS記録を停止しました。");
+  }
+
+  function distanceMeters(a, b) {
+    const rad = value => value * Math.PI / 180;
+    const dLat = rad(b.lat - a.lat);
+    const dLng = rad(b.lng - a.lng);
+    const x = Math.sin(dLat / 2) ** 2 +
+      Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) *
+      Math.sin(dLng / 2) ** 2;
+    return 6371000 * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+  }
+
+  document.addEventListener("click", event => {
+    const modeButton = event.target.closest("[data-map-mode]");
+    if (modeButton) {
+      currentMode = modeButton.dataset.mapMode;
+      if (mainMap) applyMode();
+      return;
+    }
+    if (event.target.closest("#start-location-record")) {
+      startRecording();
+      return;
+    }
+    if (event.target.closest("#stop-location-record")) {
+      stopRecording();
+    }
+  });
+
+  $("#map-shop-search")?.addEventListener("input", () => {
+    if (currentMode === "discover" && mainMap) renderShopMarkers();
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    // 画面を閉じてもGPSを勝手に継続しない
+    if (document.hidden) stopRecording();
+  });
+})();

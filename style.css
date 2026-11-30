@@ -307,3 +307,80 @@ img{display:block;max-width:100%}
     resize: vertical;
     box-sizing: border-box;
 }
+
+/* =========================================================
+   ⑥ 地図画面（見つける / 灯した）
+   ========================================================= */
+.map-mode-buttons {
+  display: flex;
+  gap: 8px;
+  padding: 14px 16px 8px;
+}
+.map-mode-buttons button {
+  flex: 1;
+  padding: 12px 10px;
+  border-radius: 999px;
+  background: #fff;
+  color: rgba(0,0,0,.55);
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 0 0 1px #00000012;
+}
+.map-mode-buttons button.active {
+  background: var(--ink);
+  color: #fff;
+}
+.map-search {
+  padding: 8px 16px 12px;
+}
+#map-shop-search {
+  width: 100%;
+  padding: 13px 16px;
+  border: 1px solid #00000018;
+  border-radius: 14px;
+  outline: none;
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+}
+#map-shop-search:focus {
+  border-color: var(--accent);
+}
+#main-map {
+  width: 100%;
+  height: min(62vh, 560px);
+  min-height: 360px;
+  background: #e8e8e8;
+}
+#lit-info {
+  padding: 16px;
+  background: #fff;
+}
+#lit-info p {
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: rgba(0,0,0,.65);
+}
+.lit-actions {
+  display: flex;
+  gap: 8px;
+}
+.lit-actions button {
+  flex: 1;
+  padding: 12px 8px;
+  border-radius: 12px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+.lit-actions button:last-child {
+  background: #ececf0;
+  color: var(--ink);
+}
+#lit-status {
+  margin-top: 10px;
+  font-size: 11px;
+  color: #777;
+  line-height: 1.6;
+}

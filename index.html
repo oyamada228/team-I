@@ -4,50 +4,31 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ともり — 郡山グルメアプリ</title>
-
-  <!-- ともりのアイコン -->
-<link rel="icon" type="image/png" href="./tomori-logo.png">
-
-    <!-- ログイン確認 -->
+  <link rel="icon" type="image/png" href="./tomori-logo.png">
   <script>
     if (!sessionStorage.getItem("isLogin")) {
       window.location.replace("login.html");
     }
   </script>
-
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div class="app">
-
-  <div class="app">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="icon-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
-</svg>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="icon-gear" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+  </svg>
 
   <!-- ① ホーム -->
   <section id="screen-home" class="screen active">
-
     <header class="top between">
-        <!-- ともりのロゴ -->
-        <img src="./tomori-logo.png" alt="ともり" class="header-logo">
-
-        <div class="header-buttons">
-            <!-- ログアウトボタン -->
-            <button id="logoutButton">ログアウト</button>
-
-            <!-- マイページボタン -->
-            <button class="gear" data-go="mypage" aria-label="マイページ">
-                <svg viewBox="0 0 24 24">
-                    <use href="#icon-gear"/>
-                </svg>
-            </button>
-        </div>
+      <img src="./tomori-logo.png" alt="ともり" class="header-logo">
+      <div class="header-buttons">
+        <button id="logoutButton">ログアウト</button>
+        <button class="gear" data-go="mypage" aria-label="マイページ"><svg viewBox="0 0 24 24"><use href="#icon-gear"/></svg></button>
+      </div>
     </header>
-
     <div class="composer">
       <span class="avatar me">G</span>
       <div class="composer-main">
@@ -58,25 +39,22 @@
         </div>
       </div>
     </div>
-
     <div class="tags" id="tags"></div>
     <div id="feed"></div>
   </section>
 
   <!-- ② みつける -->
   <section id="screen-discover" class="screen">
-        <header class="top between">
+    <header class="top between">
       <button class="chip-btn">📍 郡山市 ▼</button>
       <div class="top-actions">
         <button class="chip-btn round" aria-label="検索">🔍</button>
         <button class="gear" data-go="mypage" aria-label="マイページ"><svg viewBox="0 0 24 24"><use href="#icon-gear"/></svg></button>
       </div>
     </header>
-
     <div class="pad">
       <p class="eyebrow">近くのおいしいを発見</p>
       <h2 class="display">郡山を、<br>食べて歩こう。</h2>
-
       <div class="hero" id="hero">
         <span class="badge">郡山発祥</span>
         <div class="hero-text">
@@ -85,42 +63,54 @@
           <button class="btn-white" data-open="detail">コースを見る <span>→</span></button>
         </div>
       </div>
-
       <div class="section-head"><h3>郡山のソウルフード</h3><button class="muted">すべて見る</button></div>
       <div class="hscroll" id="soulfood"></div>
-
       <div class="planner-card">
-        <div>
-          <p class="eyebrow lime">AI COURSE PLANNER</p>
-          <h3>気分にぴったりの<br>コースをつくろう</h3>
-        </div>
+        <div><p class="eyebrow lime">AI COURSE PLANNER</p><h3>気分にぴったりの<br>コースをつくろう</h3></div>
         <button class="spark" data-go="course" aria-label="コースをつくる">✦</button>
       </div>
     </div>
   </section>
 
-  <!-- ③ コース -->
+  <!-- ③ コース（既存のAIコース機能を維持） -->
   <section id="screen-course" class="screen">
     <header class="course-head">
-       <button class="gear" data-go="mypage" aria-label="マイページ"><svg viewBox="0 0 24 24"><use href="#icon-gear"/></svg></button>
+      <button class="gear" data-go="mypage" aria-label="マイページ"><svg viewBox="0 0 24 24"><use href="#icon-gear"/></svg></button>
       <span class="spark-box">✦</span>
       <p class="eyebrow lime">AI COURSE PLANNER</p>
       <h1>今の気分から、<br>郡山コースをつくる。</h1>
       <p class="sub">3つの質問に答えると、あなた向けの食べ歩きコースを提案します。</p>
     </header>
-
     <div class="course-body">
       <div id="questions"></div>
       <button class="btn-accent" id="generate">✦ AIにコースを提案してもらう</button>
-
-      <div class="shimmer-card" id="loading" hidden>
-        <div class="shimmer w66"></div><div class="shimmer w100"></div><div class="shimmer w80"></div>
-      </div>
-
+      <div class="shimmer-card" id="loading" hidden><div class="shimmer w66"></div><div class="shimmer w100"></div><div class="shimmer w80"></div></div>
       <article class="result" id="result" hidden></article>
       <p class="disclaimer">デモ版の提案です。営業時間や定休日は各店舗の最新情報をご確認ください。</p>
-      <!-- 下の一行がマップの表示-->
-      
+    </div>
+  </section>
+
+  <!-- ⑥ 地図（コース画面の地図とは独立） -->
+  <section id="screen-map" class="screen">
+    <header class="top between">
+      <h2>郡山の地図</h2>
+      <button class="gear" data-go="mypage" aria-label="マイページ"><svg viewBox="0 0 24 24"><use href="#icon-gear"/></svg></button>
+    </header>
+    <div class="map-mode-buttons">
+      <button class="active" data-map-mode="discover">🔍 見つける</button>
+      <button data-map-mode="lit">✨ 灯した</button>
+    </div>
+    <div class="map-search">
+      <input type="search" id="map-shop-search" placeholder="店舗名・料理名で検索">
+    </div>
+    <div id="main-map" aria-label="郡山市の店舗地図"></div>
+    <div id="lit-info" hidden>
+      <p>歩いた道を、あたたかな光で地図に残そう。</p>
+      <div class="lit-actions">
+        <button id="start-location-record">GPS記録を開始</button>
+        <button id="stop-location-record">GPS記録を停止</button>
+      </div>
+      <p id="lit-status">GPS記録は停止中です。</p>
     </div>
   </section>
 
@@ -128,81 +118,49 @@
   <section id="screen-mypage" class="screen">
     <header class="top between"><h1>マイページ</h1><button class="more">•••</button></header>
     <div class="pad">
-      <div class="profile">
-        <span class="avatar xl">G</span>
-        <h2>郡山グルメさん</h2>
-      </div>
+      <div class="profile"><span class="avatar xl">G</span><h2>郡山グルメさん</h2></div>
       <div class="stats" id="stats"></div>
       <h3 class="grid-title">投稿</h3>
       <div class="grid" id="my-posts"></div>
     </div>
   </section>
 
-  <!-- ⑤ 店舗レビュー画面 -->
-<section id="screen-review" class="screen">
-  <header class="top between">
-    <button class="chip-btn" data-go="home">← 戻る</button>
-    <h2>店舗レビュー</h2>
-    <div></div>
-  </header>
-
-  <div class="pad">
-    <p class="eyebrow">SHOP REVIEW</p>
-    <h2 id="review-shop-name">店舗名</h2>
-
-    <div class="review-form">
-      <h3>お店の評価</h3>
-
-      <div class="review-stars">
-        <button type="button" data-rating="1">★</button>
-        <button type="button" data-rating="2">★</button>
-        <button type="button" data-rating="3">★</button>
-        <button type="button" data-rating="4">★</button>
-        <button type="button" data-rating="5">★</button>
+  <!-- ⑤ 店舗レビュー -->
+  <section id="screen-review" class="screen">
+    <header class="top between">
+      <button class="chip-btn" data-go="home">← 戻る</button><h2>店舗レビュー</h2><div></div>
+    </header>
+    <div class="pad">
+      <p class="eyebrow">SHOP REVIEW</p>
+      <h2 id="review-shop-name">店舗名</h2>
+      <div class="review-form">
+        <h3>お店の評価</h3>
+        <div class="review-stars">
+          <button type="button" data-rating="1">★</button><button type="button" data-rating="2">★</button><button type="button" data-rating="3">★</button><button type="button" data-rating="4">★</button><button type="button" data-rating="5">★</button>
+        </div>
+        <h3>お店の感想</h3>
+        <textarea id="review-comment" placeholder="お店の感想を書いてください..."></textarea>
+        <button class="btn-accent" id="review-submit">レビューを投稿する</button>
       </div>
-
-      <h3>お店の感想</h3>
-      <textarea
-        id="review-comment"
-        placeholder="お店の感想を書いてください..."
-      ></textarea>
-
-      <button class="btn-accent" id="review-submit">
-        レビューを投稿する
-      </button>
     </div>
-  </div>
-</section>
+  </section>
 
   <!-- 下部タブ -->
-      <nav class="tabbar" id="tabbar">
-    <button data-go="home" class="active">
-      <svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10M9 20v-6h6v6"/></svg>ホーム</button>
-    <button data-go="map">
-      <svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>地図</button>
-    <button class="qr" data-scan aria-label="QRコードを読み取る">
-      <span class="qr-circle"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/></svg></span>読み取り</button>
-    <button data-go="discover">
-      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>みつける</button>
-    <button data-go="course">
-      <svg viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h3a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></svg>コース</button>
+  <nav class="tabbar" id="tabbar">
+    <button data-go="home" class="active"><svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10M9 20v-6h6v6"/></svg>ホーム</button>
+    <button data-go="map"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>地図</button>
+    <button class="qr" data-scan aria-label="QRコードを読み取る"><span class="qr-circle"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/></svg></span>読み取り</button>
+    <button data-go="discover"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>みつける</button>
+    <button data-go="course"><svg viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h3a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></svg>コース</button>
   </nav>
 
   <!-- 新しい投稿シート -->
   <div class="backdrop" id="sheet-compose" hidden>
     <section class="sheet">
       <div class="grip"></div>
-      <div class="sheet-head">
-        <button data-close aria-label="閉じる">✕</button>
-        <h2>新しい投稿</h2>
-        <button class="share" id="share" disabled>シェア</button>
-      </div>
-      <div class="compose-row">
-        <img id="compose-preview" alt="">
-        <textarea id="compose-text" placeholder="郡山のおいしいをシェアしよう…"></textarea>
-      </div>
-      <p class="label">写真を選ぶ</p>
-      <div class="presets" id="presets"></div>
+      <div class="sheet-head"><button data-close aria-label="閉じる">✕</button><h2>新しい投稿</h2><button class="share" id="share" disabled>シェア</button></div>
+      <div class="compose-row"><img id="compose-preview" alt=""><textarea id="compose-text" placeholder="郡山のおいしいをシェアしよう…"></textarea></div>
+      <p class="label">写真を選ぶ</p><div class="presets" id="presets"></div>
       <label class="camera" for="photo">📷 カメラで撮影</label>
       <input id="photo" type="file" accept="image/*" capture="environment" hidden>
     </section>
@@ -213,30 +171,25 @@
     <section class="sheet">
       <div class="grip"></div>
       <div class="sheet-head top-left">
-        <div>
-          <span class="badge">KORIYAMA LOCAL</span>
-          <h2 class="big">クリームボックス<br>さんぽ</h2>
-        </div>
+        <div><span class="badge">KORIYAMA LOCAL</span><h2 class="big">クリームボックス<br>さんぽ</h2></div>
         <button data-close class="chip-btn round" aria-label="閉じる">✕</button>
       </div>
       <div id="detail-spots"></div>
       <button class="btn-dark" data-close>このコースを歩く <span>→</span></button>
     </section>
   </div>
-  <!-- QRスキャナー(全画面) -->
+
+  <!-- QRスキャナー -->
   <div class="scanner" id="scanner" hidden>
-    <div id="reader"></div>
-    <div class="scan-frame"></div>
+    <div id="reader"></div><div class="scan-frame"></div>
     <p class="scan-msg" id="scan-msg">QRコードを枠に合わせてください</p>
-    <p id="scan-result"></p>
-    <button class="scan-close" id="scan-close">✕ 閉じる</button>
+    <p id="scan-result"></p><button class="scan-close" id="scan-close">✕ 閉じる</button>
   </div>
 </div>
+
 <script src="https://unpkg.com/html5-qrcode"></script>
 <script src="script.js"></script>
-<!-- ここがマップ用の編集点 -->
 <script src="js/map.js"></script>
-<script src="https://maps.googleapis.com/maps/api/js?language=ja&key=AIzaSyAcQIIwRoV8wZMOAmH6nGPOpEw2fXiodzU&libraries=geometry" async defer></script>
-<!-- 阿部匡杜のAPIデモキーなので後で変更推奨 -->
+<script async defer src="https://maps.googleapis.com/maps/api/js?language=ja&key=AIzaSyAcQIIwRoV8wZMOAmH6nGPOpEw2fXiodzU&libraries=geometry,places&callback=initMapCallback"></script>
 </body>
 </html>

@@ -98,6 +98,11 @@ function showScreen(name) {
   $$("#tabbar button").forEach((b) => b.classList.toggle("active", b.dataset.go === name));
   window.scrollTo(0, 0);
   if (name === "mypage") renderMyPage();
+
+  // 地図画面を開いたときだけ地図を初期化（map.js 側で二重生成を防止）
+  if (name === "map" && typeof window.initMainMap === "function") {
+    window.initMainMap();
+  }
 }
 
 /* ---------- シート開閉 ---------- */
