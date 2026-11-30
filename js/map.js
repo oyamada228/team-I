@@ -68,13 +68,6 @@ async function initMap() {
             izakaya: "居酒屋"
         };
 
-        // 店舗の種類を日本語に変換
-        const kindLabels = {
-            hanbai: "販売",
-            shokuji: "食事",
-            izakaya: "居酒屋"
-        };
-
         // 店舗ごとにマーカーを設置
         shops.forEach(shop => {
             const marker = new google.maps.Marker({
