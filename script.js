@@ -360,6 +360,41 @@ async function generateCourse() {
     const retryBtn = document.getElementById("retry");
     if (retryBtn) retryBtn.addEventListener("click", generateCourse);
 
+    // 「Googleマップアプリでナビ開始」ボタンの設定
+    const openMapsBtn = document.getElementById("openGoogleMaps");
+    if (openMapsBtn && spots.length > 0) {
+      openMapsBtn.addEventListener("click", () => {
+        const lastSpot = spots[spots.length - 1];
+        const waypoints = spots.slice(0, -1);
+
+        // 移動手段を Google Maps URL の形式に変換
+        const travelModeMap = {
+          "徒歩": "walking",
+          "車": "driving",
+          "自転車": "bicycling",
+          "電車": "transit",
+        };
+        const travelmode = travelModeMap[move] || "walking";
+
+        // Google Maps URL の組み立て
+        // ドメインとパスを分けて指定することで、確実に正しいURLを作る
+        const url = new URL("/maps/dir/", "https://www.google.com");
+        url.searchParams.set("api", "1");
+        url.searchParams.set("origin", `${currentPos.lat},${currentPos.lng}`);
+        url.searchParams.set("destination", `${lastSpot.lat},${lastSpot.lng}`);
+        url.searchParams.set("travelmode", travelmode);
+
+        // 経由地（1つ目〜最後の手前まで）がある場合は「|」区切りで追加
+        if (waypoints.length > 0) {
+          const wpStr = waypoints.map((wp) => `${wp.lat},${wp.lng}`).join("|");
+          url.searchParams.set("waypoints", wpStr);
+        }
+
+        // 新しいタブ（スマホならGoogleマップアプリ）で開く
+        window.open(url.toString(), "_blank", "noopener,noreferrer");
+      });
+    }
+
   } catch (error) {
     console.error(error);
     $("#loading").hidden = true;
