@@ -247,7 +247,7 @@ async function generateCourse() {
       });
 
       const lastSpot = c.spots[c.spots.length - 1];
-      const waypoints = c.spots.slice(0, -1).map((spot) => spot.name);
+      const waypoints = c.spots.slice(0, -1); // 名前だけでなくオブジェクトごと渡す
 
       // 自前サーバーの /api/route を呼び出す
       const routeRes = await fetch("/api/route", {
@@ -255,8 +255,8 @@ async function generateCourse() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           origin: currentPos,
-          destination: lastSpot.name,
-          waypoints: waypoints,
+          destination: { lat: lastSpot.lat, lng: lastSpot.lng }, // 座標を渡す
+          waypoints: waypoints.map((spot) => ({ lat: spot.lat, lng: spot.lng })), // 座標の配列を渡す
           move: move,
         }),
       });
@@ -264,8 +264,9 @@ async function generateCourse() {
       const routeData = await routeRes.json();
 
       if (routeRes.ok && routeData.encodedPolyline) {
-        // 1. ポリライン（ルート線）を地図に描画
-        const decodedPath = google.maps.geometry.encoding.decodePath(
+        // 1. geometryライブラリが確実に読み込まれるのを待ってからデコード
+        const { encoding } = await google.maps.importLibrary("geometry");
+        const decodedPath = encoding.decodePath(
           routeData.encodedPolyline
         );
         new google.maps.Polyline({

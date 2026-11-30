@@ -85,15 +85,10 @@ app.post('/api/route', async (req, res) => {
 
     // Routes API に送るリクエストデータ
     const requestBody = {
-      origin: {
-        location: { latLng: { latitude: origin.lat, longitude: origin.lng } }
-      },
-      destination: {
-        address: `福島県郡山市 ${destination}` // 検索精度を上げるため地域名を補完
-      },
-      // 電車(TRANSIT)は経由地指定が非対応のため空にする
-      intermediates: travelMode === "TRANSIT" ? [] : waypoints.map((name) => ({
-        address: `福島県郡山市 ${name}`
+      origin: { location: { latLng: { latitude: origin.lat, longitude: origin.lng } } },
+      destination: { location: { latLng: { latitude: destination.lat, longitude: destination.lng } } },
+      intermediates: travelMode === "TRANSIT" ? [] : waypoints.map((wp) => ({
+        location: { latLng: { latitude: wp.lat, longitude: wp.lng } }
       })),
       travelMode: travelMode
     };
