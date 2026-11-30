@@ -15,54 +15,40 @@ const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
 app.post('/api/course', async (req, res) => {
   try {
-    const { time, mood, move, lat, lng } = req.body;
+    const { time, mood, move } = req.body;
 
     const prompt = `
-      現在地（緯度: ${lat}, 経度: ${lng}）をスタート地点としたお出かけ食べ歩きコースを1つ提案してください。
+      お出かけ食べ歩きコースのプランを1つ考えてください。
       【条件】
       ・所要時間: ${time}
       ・今の気分: ${mood}
       ・移動手段: ${move}
 
-      現在地周辺（緯度・経度から判断した地域）に実在する店舗や観光スポットを2〜3箇所選んでください。
-      各スポットの正確な緯度・経度と、前の地点からの移動時間（${move}での目安）も算出してください。
+      この条件に合う立ち寄りスポットの「ジャンル（Googleマップで検索するための短いキーワード）」を2〜3個提案してください。
+      ※具体的な店名は書かず、「カフェ」「パン屋」「神社」「公園」「スイーツ」「ラーメン」のような検索キーワードにしてください。
 
       必ず以下のJSON形式のみで出力してください。
       {
         "title": "コースの魅力的なタイトル",
         "description": "コース全体の概要説明（2文程度）",
-        "spots": [
-          {
-            "name": "実在するスポット名・店舗名",
-            "access": "前の地点からの移動時間（例: 現在地から徒歩5分）",
-            "lat": 37.3981,
-            "lng": 140.3886
-          }
-        ]
+        "queries": ["キーワード1", "キーワード2", "キーワード3"]
       }
     `;
 
     const completion = await groq.chat.completions.create({
-      model: 'openai/gpt-oss-120b', // 高精度・日本語に強い最新モデル
+      model: 'openai/gpt-oss-120b',
       messages: [
-        {
-          role: 'system',
-          content: 'あなたは優秀な日本の観光・お出かけナビゲーターです。指示されたJSONフォーマットのみを正確に出力してください。'
-        },
-        {
-          role: 'user',
-          content: prompt
-        }
+        { role: 'system', content: '指示されたJSONフォーマットのみを正確に出力してください。' },
+        { role: 'user', content: prompt }
       ],
-      response_format: { type: 'json_object' }, // ★確実に正しいJSONで返させる設定
+      response_format: { type: 'json_object' },
       temperature: 0.7,
     });
 
     const rawText = completion.choices[0]?.message?.content;
-    const courseData = JSON.parse(rawText);
+    const plan = JSON.parse(rawText);
 
-    res.json(courseData);
-
+    res.json(plan);
   } catch (error) {
     console.error('★Groqサーバー側エラー詳細:', error);
     res.status(500).json({ error: 'コースの生成に失敗しました' });
@@ -85,15 +71,10 @@ app.post('/api/route', async (req, res) => {
 
     // Routes API に送るリクエストデータ
     const requestBody = {
-      origin: {
-        location: { latLng: { latitude: origin.lat, longitude: origin.lng } }
-      },
-      destination: {
-        address: `福島県郡山市 ${destination}` // 検索精度を上げるため地域名を補完
-      },
-      // 電車(TRANSIT)は経由地指定が非対応のため空にする
-      intermediates: travelMode === "TRANSIT" ? [] : waypoints.map((name) => ({
-        address: `福島県郡山市 ${name}`
+      origin: { location: { latLng: { latitude: origin.lat, longitude: origin.lng } } },
+      destination: { location: { latLng: { latitude: destination.lat, longitude: destination.lng } } },
+      intermediates: travelMode === "TRANSIT" ? [] : waypoints.map((wp) => ({
+        location: { latLng: { latitude: wp.lat, longitude: wp.lng } }
       })),
       travelMode: travelMode
     };

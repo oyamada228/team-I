@@ -34,6 +34,10 @@ const state = {
   compose: { image: IMG.bread, text: "" },
 course: { time: "90分", mood: "さっぱり", move: "徒歩" }  ,
 stats:   { lamp: 0, courses: 0 },
+review: {
+    rating: 0,
+    comment: ""
+},
 };
 
 const TAGS = ["#クリームボックス", "#郡山ブラック", "#駅前ランチ", "#ごちそうさま"];
@@ -72,7 +76,7 @@ const QUESTIONS = [
   {
     key: "move",
     title: "移動方法は？",
-    options: ["徒歩", "車", "公共交通"]
+    options: ["徒歩", "車", "自転車", "電車"]
   }
 ];
 
@@ -206,35 +210,76 @@ async function generateCourse() {
   try {
     const { time, mood, move } = state.course;
 
-    // ① まずブラウザから現在地を取得する
+    // ① ブラウザから現在地を取得
     const currentPos = await getCurrentLocation();
 
-    // ② 3つの条件＋現在地をサーバー（Gemini API）へ送信
+    // ② サーバー（Groq）から「タイトル・説明・検索キーワード3つ」を取得
     const response = await fetch("/api/course", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        time,
-        mood,
-        move,
-        lat: currentPos.lat,
-        lng: currentPos.lng,
-      }),
+      body: JSON.stringify({ time, mood, move }),
     });
 
     if (!response.ok) throw new Error("サーバーエラー");
-    const c = await response.json();
+    const plan = await response.json();
 
-    // ③ HTMLの組み立て
+    // ③ ブラウザ側の Google Maps Places API で実在店舗を検索
+    const { Place } = await google.maps.importLibrary("places");
+
+    const radiusMap = {
+      "徒歩": 1000,
+      "自転車": 3000,
+      "車": 8000,
+      "電車": 5000,
+    };
+    const radius = radiusMap[move] || 1500;
+
+    const spots = [];
+    let searchCenter = { lat: currentPos.lat, lng: currentPos.lng };
+    const usedPlaceIds = new Set();
+
+    for (const query of plan.queries) {
+      const { places } = await Place.searchByText({
+        textQuery: query,
+        fields: ["id", "displayName", "location", "formattedAddress"],
+        locationBias: {
+          center: searchCenter,
+          radius: radius,
+        },
+        language: "ja",
+        maxResultCount: 5,
+      });
+
+      const found = places?.find((p) => !usedPlaceIds.has(p.id));
+      if (found && found.location) {
+        usedPlaceIds.add(found.id);
+        const spotLat = found.location.lat();
+        const spotLng = found.location.lng();
+        spots.push({
+          name: found.displayName,
+          access: (found.formattedAddress || "").replace(/^日本、〒\d{3}-\d{4}\s*/, ""),
+          lat: spotLat,
+          lng: spotLng,
+        });
+        // 次のスポットは「今見つけたお店の近く」から探す
+        searchCenter = { lat: spotLat, lng: spotLng };
+      }
+    }
+
+    if (spots.length === 0) {
+      throw new Error("周辺に該当するスポットが見つかりませんでした");
+    }
+
+    // ④ HTMLの組み立て
     $("#result").innerHTML = `
       <div class="result-top">
         <div class="row"><span class="tagb">AI PICK</span><span class="meta">${esc(time)} · ${esc(move)}</span></div>
-        <h2>${esc(c.title)}</h2><p>${esc(c.description)}</p>
+        <h2>${esc(plan.title)}</h2><p>${esc(plan.description)}</p>
       </div>
       <div class="result-body">
         <div class="spot"><span class="num">START</span>
           <div><h3>現在地</h3><p>ここからスタート</p></div></div>
-        ${c.spots.map((spot, i) => `
+        ${spots.map((spot, i) => `
           <div class="spot"><span class="num">0${i + 1}</span>
             <div><h3>${esc(spot.name)}</h3><p>${esc(spot.access)}</p></div></div>`).join("")}
         <button class="btn-dark" id="openGoogleMaps">Googleマップアプリでナビ開始 <span>→</span></button>
@@ -245,24 +290,23 @@ async function generateCourse() {
     $("#loading").hidden = true;
     $("#result").hidden = false;
 
-    // ④ 地図の生成とルート線の描画
+    // ⑤ 地図の生成とルート線の描画
     const mapElement = document.getElementById("map");
-    if (mapElement && window.google && c.spots.length > 0) {
+    if (mapElement && window.google && spots.length > 0) {
       const map = new google.maps.Map(mapElement, {
         center: currentPos,
         zoom: 14,
       });
 
-      const lastSpot = c.spots[c.spots.length - 1];
-      const waypoints = c.spots.slice(0, -1).map((spot) => spot.name);
+      const lastSpot = spots[spots.length - 1];
+      const waypoints = spots.slice(0, -1);
 
-      // 自前サーバーの /api/route を呼び出す
       const routeRes = await fetch("/api/route", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           origin: currentPos,
-          destination: lastSpot.name,
+          destination: lastSpot,
           waypoints: waypoints,
           move: move,
         }),
@@ -271,10 +315,9 @@ async function generateCourse() {
       const routeData = await routeRes.json();
 
       if (routeRes.ok && routeData.encodedPolyline) {
-        // 1. ポリライン（ルート線）を地図に描画
-        const decodedPath = google.maps.geometry.encoding.decodePath(
-          routeData.encodedPolyline
-        );
+        const { encoding } = await google.maps.importLibrary("geometry");
+        const decodedPath = encoding.decodePath(routeData.encodedPolyline);
+
         new google.maps.Polyline({
           path: decodedPath,
           geodesic: true,
@@ -284,7 +327,6 @@ async function generateCourse() {
           map: map,
         });
 
-        // 2. スタート地点と各スポットにピンを立てる
         new google.maps.Marker({
           position: currentPos,
           map: map,
@@ -302,12 +344,11 @@ async function generateCourse() {
               position: pos,
               map: map,
               label: `${index + 1}`,
-              title: c.spots[index]?.name || `スポット${index + 1}`,
+              title: spots[index]?.name || `スポット${index + 1}`,
             });
           });
         }
 
-        // 3. ルート全体が収まるようにズーム調整
         if (routeData.viewport) {
           const bounds = new google.maps.LatLngBounds(
             {
@@ -327,9 +368,43 @@ async function generateCourse() {
       }
     }
 
-    // 再生成ボタンの再設定
     const retryBtn = document.getElementById("retry");
     if (retryBtn) retryBtn.addEventListener("click", generateCourse);
+
+    // 「Googleマップアプリでナビ開始」ボタンの設定
+    const openMapsBtn = document.getElementById("openGoogleMaps");
+    if (openMapsBtn && spots.length > 0) {
+      openMapsBtn.addEventListener("click", () => {
+        const lastSpot = spots[spots.length - 1];
+        const waypoints = spots.slice(0, -1);
+
+        // 移動手段を Google Maps URL の形式に変換
+        const travelModeMap = {
+          "徒歩": "walking",
+          "車": "driving",
+          "自転車": "bicycling",
+          "電車": "transit",
+        };
+        const travelmode = travelModeMap[move] || "walking";
+
+        // Google Maps URL の組み立て
+        // ドメインとパスを分けて指定することで、確実に正しいURLを作る
+        const url = new URL("/maps/dir/", "https://www.google.com");
+        url.searchParams.set("api", "1");
+        url.searchParams.set("origin", `${currentPos.lat},${currentPos.lng}`);
+        url.searchParams.set("destination", `${lastSpot.lat},${lastSpot.lng}`);
+        url.searchParams.set("travelmode", travelmode);
+
+        // 経由地（1つ目〜最後の手前まで）がある場合は「|」区切りで追加
+        if (waypoints.length > 0) {
+          const wpStr = waypoints.map((wp) => `${wp.lat},${wp.lng}`).join("|");
+          url.searchParams.set("waypoints", wpStr);
+        }
+
+        // 新しいタブ（スマホならGoogleマップアプリ）で開く
+        window.open(url.toString(), "_blank", "noopener,noreferrer");
+      });
+    }
 
   } catch (error) {
     console.error(error);
@@ -353,7 +428,40 @@ function renderMyPage() {
   $("#my-posts").innerHTML = state.posts.slice(0, 6).map((p) => `<img src="${esc(p.image)}" alt="">`).join("");
   $$("#stats b").forEach((b) => countUp(b, Number(b.textContent)));
 }
+/* ---------- 店舗レビュー ---------- */
 
+function submitReview() {
+    const rating = state.review.rating;
+    const comment = $("#review-comment").value.trim();
+
+    if (rating === 0) {
+        alert("星評価を選択してください。");
+        return;
+    }
+
+    if (comment === "") {
+        alert("感想を入力してください。");
+        return;
+    }
+
+    alert(
+        "レビューを投稿しました！\n" +
+        "評価：" + rating + "点\n" +
+        "感想：" + comment
+    );
+
+    // 入力内容をリセット
+    state.review.rating = 0;
+    state.review.comment = "";
+    $("#review-comment").value = "";
+
+    // 星の表示もリセット
+    $$(".review-stars button").forEach(button => {
+        button.classList.remove("selected");
+    });
+
+    showScreen("home");
+}
 /* ---------- QRスキャナー ---------- */
 
 let qrScanner = null;
@@ -380,11 +488,41 @@ async function openScanner() {
                 fps: 10,
                 qrbox: { width: 250, height: 250 }
             },
+
             (decodedText) => {
-                $("#scan-result").textContent = "読み取り結果：" + decodedText;
-                $("#scan-msg").textContent = "QRコードを読み取りました！";
-                closeScanner();
-            },
+    // QRコードから店舗IDを取得
+    let shopId = "";
+
+    try {
+        const url = new URL(decodedText);
+        shopId = url.searchParams.get("shop_id");
+    } catch (err) {
+        // URLではない場合は読み取った文字列を店舗IDとして扱う
+        shopId = decodedText;
+    }
+
+    // 店舗情報を確認
+    const shops = {
+        "001": "大友パン店",
+        "002": "ベーカリーロミオ",
+        "003": "郡山ブラックのお店"
+    };
+
+    const shopName = shops[shopId];
+
+    if (!shopName) {
+        $("#scan-msg").textContent = "登録されていない店舗です。";
+        return;
+    }
+
+    // 店舗名をレビュー画面に表示
+    $("#review-shop-name").textContent = shopName;
+
+    // スキャナーを閉じてレビュー画面へ移動
+    closeScanner().then(() => {
+        showScreen("review");
+    });
+},
             () => {
                 // 読み取り途中のエラーは無視します
             }
@@ -431,6 +569,29 @@ document.addEventListener("click", (e) => {
   const close = e.target.closest("[data-close]");
   const opt   = e.target.closest(".opt");
   const preset = e.target.closest("#presets button");
+
+  // 星評価
+const star = e.target.closest("[data-rating]");
+
+if (star) {
+    state.review.rating = Number(star.dataset.rating);
+
+    $$(".review-stars button").forEach(button => {
+        const rating = Number(button.dataset.rating);
+
+        button.classList.toggle(
+            "selected",
+            rating <= state.review.rating
+        );
+    });
+
+    return;
+}
+
+// レビュー投稿
+if (e.target.closest("#review-submit")) {
+    return submitReview();
+}
 
   if (go)    return showScreen(go.dataset.go);
   if (open)  return openSheet(open.dataset.open);
