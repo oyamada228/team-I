@@ -384,3 +384,459 @@ img{display:block;max-width:100%}
   color: #777;
   line-height: 1.6;
 }
+/* 地図画面：店舗絞り込み */
+.map-filter-area {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 12px;
+  margin-bottom: 12px;
+  background: #fff;
+  border: 1px solid #eee8dc;
+  border-radius: 12px;
+}
+
+.map-filter-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.map-filter-item label {
+  font-size: 12px;
+  font-weight: bold;
+  color: #555;
+}
+
+.map-filter-item select,
+.map-filter-item input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #fff;
+  color: #333;
+  font-size: 13px;
+}
+
+.map-filter-search {
+  grid-column: 1 / -1;
+}
+
+.map-filter-result-count {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #766b58;
+  font-size: 12px;
+}
+
+#map-filter-reset {
+  grid-column: 1 / -1;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  background: #f7f4ed;
+  color: #665b48;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#map-filter-reset:hover {
+  background: #eee7d9;
+}
+
+@media (max-width: 480px) {
+  .map-filter-area {
+    grid-template-columns: 1fr;
+  }
+
+  .map-filter-search,
+  .map-filter-result-count,
+  #map-filter-reset {
+    grid-column: auto;
+  }
+}
+
+
+/* =========================================================
+   外部Google Maps方式：店舗一覧・訪問履歴
+   既存のstyle.cssは変更せず、以下を追加
+   ========================================================= */
+
+.map-mode-buttons {
+  display: flex;
+  gap: 8px;
+  padding: 14px 16px 8px;
+}
+
+.map-mode-buttons button {
+  flex: 1;
+  padding: 12px 10px;
+  border-radius: 999px;
+  background: #fff;
+  color: rgba(0,0,0,.55);
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 0 0 1px #00000012;
+}
+
+.map-mode-buttons button.active {
+  background: var(--ink);
+  color: #fff;
+}
+
+.map-filter-area {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  padding: 12px;
+  margin: 8px 16px 14px;
+  background: #fff;
+  border: 1px solid #eee8dc;
+  border-radius: 16px;
+}
+
+.map-filter-item {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.map-filter-item label {
+  font-size: 12px;
+  font-weight: 800;
+  color: #555;
+}
+
+.map-filter-item select,
+.map-filter-item input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 10px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  background: #fff;
+  color: #333;
+  font: inherit;
+  font-size: 12px;
+}
+
+.map-filter-search,
+.map-filter-result-count,
+#map-filter-reset {
+  grid-column: 1 / -1;
+}
+
+.map-filter-result-count {
+  margin: 0;
+  color: #766b58;
+  font-size: 12px;
+}
+
+#map-filter-reset {
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 9px;
+  background: #f7f4ed;
+  color: #665b48;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.shop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 16px 24px;
+}
+
+.shop-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 1px 3px #0001, 0 0 0 1px #0000000b;
+}
+
+.shop-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.shop-card h3 {
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.5;
+}
+
+.shop-kind {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: #f0f0f2;
+  color: #555;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.shop-card-description {
+  color: #666;
+  font-size: 12px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.shop-food-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.shop-food-tags span {
+  padding: 5px 8px;
+  border-radius: 999px;
+  background: #f7f4ed;
+  color: #665b48;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.shop-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.shop-card-actions button,
+.shop-card-actions a {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 800;
+  text-align: center;
+  text-decoration: none;
+}
+
+.shop-map-link {
+  background: var(--accent);
+  color: #fff;
+}
+
+.shop-visit-button {
+  background: var(--ink);
+  color: #fff;
+}
+
+.shop-visit-button.visited {
+  background: var(--lime);
+  color: #171717;
+}
+
+.shop-empty,
+.shop-loading,
+.shop-error {
+  padding: 28px 16px;
+  color: #777;
+  font-size: 13px;
+  line-height: 1.8;
+  text-align: center;
+}
+
+#lit-info {
+  margin: 0 16px 14px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: #fff;
+  color: #666;
+  font-size: 12px;
+  line-height: 1.7;
+}
+
+@media (max-width: 480px) {
+  .map-filter-area {
+    grid-template-columns: 1fr;
+  }
+
+  .map-filter-search,
+  .map-filter-result-count,
+  #map-filter-reset {
+    grid-column: auto;
+  }
+}
+
+
+/* =========================================================
+   ともり 地図表示・Leaflet用CSS
+   ========================================================= */
+
+.tomori-map-frame {
+  position: relative;
+  margin: 8px 12px 16px;
+  overflow: hidden;
+  border-radius: 18px;
+  background: #e8e6df;
+  box-shadow: 0 5px 18px rgba(0,0,0,.08);
+}
+
+#main-map {
+  width: 100%;
+  height: 380px;
+  min-height: 320px;
+  z-index: 1;
+}
+
+.map-attribution-note {
+  position: absolute;
+  right: 7px;
+  bottom: 3px;
+  z-index: 500;
+  margin: 0;
+  padding: 2px 5px;
+  background: rgba(255,255,255,.85);
+  font-size: 9px;
+  pointer-events: none;
+}
+
+.map-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 15px 16px 10px;
+}
+
+.map-list-heading h3 {
+  font-size: 16px;
+  font-weight: 900;
+}
+
+.map-list-heading span {
+  color: #888;
+  font-size: 10px;
+}
+
+.tomori-map-pin {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 3px solid white;
+  border-radius: 50% 50% 50% 0;
+  background: #4c6658;
+  color: white;
+  box-shadow: 0 3px 10px rgba(0,0,0,.28);
+  transform: rotate(-45deg);
+  font-size: 16px;
+}
+
+.tomori-map-pin span {
+  transform: rotate(45deg);
+}
+
+.tomori-map-pin.visited {
+  background: #d8a83e;
+  color: #241d10;
+}
+
+.tomori-popup {
+  min-width: 190px;
+  color: #26223b;
+  font-family: "Noto Sans JP", sans-serif;
+}
+
+.tomori-popup strong {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 14px;
+  font-weight: 900;
+}
+
+.tomori-popup p {
+  margin: 7px 0;
+  font-size: 11px;
+}
+
+.tomori-popup-kind {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: #f0f0f2;
+  font-size: 10px;
+}
+
+.tomori-popup-visit,
+.tomori-popup-link {
+  display: block;
+  width: 100%;
+  margin-top: 9px;
+  padding: 9px;
+  border-radius: 9px;
+  text-align: center;
+  text-decoration: none;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.tomori-popup-visit {
+  background: #26223b;
+  color: white;
+}
+
+.tomori-popup-link {
+  background: #ff5b4d;
+  color: white;
+}
+
+@media (max-width: 480px) {
+  #main-map {
+    height: 360px;
+  }
+
+  .map-list-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+/* 地図検索ボタン */
+.map-search-row {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+}
+
+.map-search-row input {
+  flex: 1;
+  min-width: 0;
+}
+
+#map-search-button {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  border: none;
+  border-radius: 10px;
+  background: #26223b;
+  color: white;
+  font-size: 13px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+#map-search-button:hover {
+  opacity: 0.85;
+}
+

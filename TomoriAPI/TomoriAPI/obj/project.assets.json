@@ -4458,11 +4458,11 @@
   "project": {
     "version": "1.0.0",
     "restore": {
-      "projectUniqueName": "C:\\チーム開発\\TomoriAPI\\TomoriAPI\\TomoriAPI.csproj",
+      "projectUniqueName": "C:\\Users\\hatek\\OneDrive\\Desktop\\後期開発\\TomoriAPI\\TomoriAPI\\TomoriAPI.csproj",
       "projectName": "TomoriAPI",
-      "projectPath": "C:\\チーム開発\\TomoriAPI\\TomoriAPI\\TomoriAPI.csproj",
+      "projectPath": "C:\\Users\\hatek\\OneDrive\\Desktop\\後期開発\\TomoriAPI\\TomoriAPI\\TomoriAPI.csproj",
       "packagesPath": "C:\\Users\\hatek\\.nuget\\packages\\",
-      "outputPath": "C:\\チーム開発\\TomoriAPI\\TomoriAPI\\obj\\",
+      "outputPath": "C:\\Users\\hatek\\OneDrive\\Desktop\\後期開発\\TomoriAPI\\TomoriAPI\\obj\\",
       "projectStyle": "PackageReference",
       "fallbackFolders": [
         "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
