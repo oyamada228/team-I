@@ -38,6 +38,10 @@ review: {
     rating: 0,
     comment: ""
 },
+logs: [
+    { id: 101, type: "visit", shop: "大友パン店", rating: 5, comment: "QRチェックインで訪問。焼き立てのクリームボックスが最高でした。", date: "2026/12/05" },
+    { id: 102, type: "post",  shop: "郡山市中町", rating: 0, comment: "昔ながらの郡山ブラックであたたまりました。", date: "2026/12/01" },
+  ],
 };
 
 const TAGS = ["#クリームボックス", "#郡山ブラック", "#駅前ランチ", "#ごちそうさま"];
@@ -98,7 +102,7 @@ function showScreen(name) {
   $$("#tabbar button").forEach((b) => b.classList.toggle("active", b.dataset.go === name));
   window.scrollTo(0, 0);
   if (name === "mypage") renderMyPage();
-
+  if (name === "log") renderLog(); // ← この1行を追加
   // 地図画面を開いたときだけ地図を初期化（map.js 側で二重生成を防止）
   if (name === "map" && typeof window.initMainMap === "function") {
     window.initMainMap();
@@ -151,6 +155,15 @@ function submitPost() {
   state.posts.unshift({
     id: Date.now(), user: "あなた", avatar: "G", place: "郡山市",
     image: state.compose.image, caption: text, time: "たった今",
+  });
+  const today = new Date().toLocaleDateString("ja-JP");
+  state.logs.unshift({
+    id: Date.now(),
+    type: "post",
+    shop: "郡山市",
+    rating: 0,
+    comment: text,
+    date: today,
   });
   state.compose.text = "";
   $("#compose-text").value = "";
@@ -433,6 +446,35 @@ function renderMyPage() {
   $("#my-posts").innerHTML = state.posts.slice(0, 6).map((p) => `<img src="${esc(p.image)}" alt="">`).join("");
   $$("#stats b").forEach((b) => countUp(b, Number(b.textContent)));
 }
+
+function renderLog() {
+  const list = $("#log-list");
+  if (!list) return;
+
+  if (state.logs.length === 0) {
+    list.innerHTML = `<p class="log-empty">まだログがありません。<br>QRコードの読み取りや投稿で記録が残ります。</p>`;
+    return;
+  }
+
+  list.innerHTML = state.logs.map((item) => {
+    const isVisit = item.type === "visit";
+    const stars = isVisit && item.rating > 0
+      ? `<div class="log-stars">${"★".repeat(item.rating)}${"☆".repeat(5 - item.rating)}</div>`
+      : "";
+
+    return `
+      <article class="log-item">
+        <div class="log-head">
+          <span class="log-badge ${isVisit ? "review" : ""}">${isVisit ? "QR訪問・レビュー" : "グルメ投稿"}</span>
+          <span class="log-date">${esc(item.date)}</span>
+        </div>
+        <h3>${esc(item.shop)}</h3>
+        ${stars}
+        <p>${esc(item.comment)}</p>
+      </article>
+    `;
+  }).join("");
+}
 /* ---------- 店舗レビュー ---------- */
 
 function submitReview() {
@@ -454,6 +496,16 @@ function submitReview() {
         "評価：" + rating + "点\n" +
         "感想：" + comment
     );
+
+    const shopName = $("#review-shop-name").textContent || "登録店舗";
+    state.logs.unshift({
+      id: Date.now(),
+      type: "visit",
+      shop: shopName,
+      rating: rating,
+      comment: comment,
+      date: new Date().toLocaleDateString("ja-JP"),
+    });
 
     // 入力内容をリセット
     state.review.rating = 0;
@@ -625,6 +677,7 @@ renderDiscover();
 renderQuestions();
 renderCompose();
 renderMyPage();
+renderLog();
 
 function countUp(el, to, ms = 600) {
   const start = performance.now();
