@@ -1,42 +1,42 @@
-// ログインフォームを取得
 const loginForm = document.getElementById("loginForm");
 
-// ログインボタンが押されたとき
-loginForm.addEventListener("submit", function(event) {
-
-    // ページの再読み込みを防ぐ
+loginForm.addEventListener("submit", async function(event) {
     event.preventDefault();
 
-    // 入力された情報を取得
     const account = document.getElementById("account").value;
     const password = document.getElementById("password").value;
+    const errorMessage = document.getElementById("errorMessage");
 
-    // 仮のアカウント情報
-    const correctAccount = "test";
-    const correctPassword = "123";
+    errorMessage.textContent = "";
 
-    // 入力内容を確認
-    if (account === correctAccount &&
-        password === correctPassword) {
+    try {
+        const response = await fetch("https://localhost:7028/api/Accounts/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                account: account,
+                password: password
+            })
+        });
 
-        alert("ログイン成功！");
-        
-        // ログイン状態を保存
-        sessionStorage.setItem("isLogin", "true");
+        const result = await response.json();
 
+        if (response.ok) {
+            alert("ログイン成功！");
 
-        // ログイン状態を保存
-        sessionStorage.setItem("loggedIn", "true");
+            sessionStorage.setItem("isLogin", "true");
+            sessionStorage.setItem("loggedIn", "true");
 
-        // ホーム画面へ移動
-        window.location.href = "index.html";
+            window.location.href = "index.html";
+        } else {
+            errorMessage.textContent =
+                result.message || "ログインに失敗しました";
+        }
 
-    } else {
-
-        // エラーメッセージを表示
-        document.getElementById("errorMessage").textContent =
-            "アカウント名またはパスワードが違います。";
-
+    } catch (error) {
+        errorMessage.textContent = "APIに接続できませんでした";
+        console.error(error);
     }
-
 });

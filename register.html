@@ -1,0 +1,47 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新規登録画面</title>
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+
+    <div class="login-container">
+
+        <img src="./tomori-logo.png" alt="ともり" class="login-logo">
+
+        <h2>新規登録</h2>
+
+        <form id="registerForm">
+
+            <label for="account">アカウント名</label>
+            <input type="text" id="account"
+                   placeholder="アカウント名を入力" required>
+
+            <label for="password">パスワード</label>
+            <input type="password" id="password"
+                   placeholder="パスワードを入力" required>
+
+            <label for="confirmPassword">パスワード（確認）</label>
+            <input type="password" id="confirmPassword"
+                   placeholder="もう一度入力" required>
+
+            <p id="errorMessage"></p>
+
+            <button type="submit">アカウント登録</button>
+
+        </form>
+
+        <p>
+            すでにアカウントをお持ちの方は
+            <a href="login.html">ログイン</a>
+        </p>
+
+    </div>
+
+    <script src="register.js"></script>
+</body>
+</html>
