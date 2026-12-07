@@ -15,7 +15,8 @@ const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
 app.post('/api/course', async (req, res) => {
   try {
-    const { time, mood, move } = req.body;
+    const { time, mood, move, count = '3店舗' } = req.body; // ← count を受け取る（未指定時は3店舗）
+    const numCount = parseInt(count, 10) || 3; // "2店舗" から数値の 2 を取り出す
 
     const prompt = `
       お出かけ食べ歩きコースのプランを1つ考えてください。
@@ -23,15 +24,16 @@ app.post('/api/course', async (req, res) => {
       ・所要時間: ${time}
       ・今の気分: ${mood}
       ・移動手段: ${move}
+      ・立ち寄り店舗数: ${numCount}個
 
-      この条件に合う立ち寄りスポットの「ジャンル（Googleマップで検索するための短いキーワード）」を2〜3個提案してください。
+      この条件に合う立ち寄りスポットの「ジャンル（Googleマップで検索するための短いキーワード）」を必ず${numCount}個提案してください。
       ※具体的な店名は書かず、「カフェ」「パン屋」「神社」「公園」「スイーツ」「ラーメン」のような検索キーワードにしてください。
 
-      必ず以下のJSON形式のみで出力してください。
+      必ず以下のJSON形式のみで出力してください。queriesの要素数は必ず${numCount}個にしてください。
       {
         "title": "コースの魅力的なタイトル",
         "description": "コース全体の概要説明（2文程度）",
-        "queries": ["キーワード1", "キーワード2", "キーワード3"]
+        "queries": ["キーワード1"]
       }
     `;
 

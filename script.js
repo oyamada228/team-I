@@ -32,12 +32,12 @@ const state = {
     { id: 3, user: "ふくしまローカル",     avatar: "ふ", place: "郡山市",     image: IMG.sweets,     caption: "まち歩きの途中で見つけた季節の甘いもの。ごちそうさまでした。", time: "昨日" },
   ],
   compose: { image: IMG.bread, text: "" },
-course: { time: "90分", mood: "さっぱり", move: "徒歩" }  ,
-stats:   { lamp: 0, courses: 0 },
-review: {
+  course: { time: "90分", mood: "さっぱり", move: "徒歩", count: "3店舗" }, // ← count を追加,
+  stats:   { lamp: 0, courses: 0 },
+  review: {
     rating: 0,
     comment: ""
-},
+  },
 };
 
 const TAGS = ["#クリームボックス", "#郡山ブラック", "#駅前ランチ", "#ごちそうさま"];
@@ -77,6 +77,11 @@ const QUESTIONS = [
     key: "move",
     title: "移動方法は？",
     options: ["徒歩", "車", "自転車", "電車"]
+  },
+  {
+    key: "count",
+    title: "何店舗まわる？",
+    options: ["1店舗", "2店舗", "3店舗"]
   }
 ];
 
@@ -213,7 +218,7 @@ async function generateCourse() {
   $("#loading").hidden = false;
 
   try {
-    const { time, mood, move } = state.course;
+    const { time, mood, move, count } = state.course; // ← count を追加
 
     // ① ブラウザから現在地を取得
     const currentPos = await getCurrentLocation();
@@ -222,7 +227,7 @@ async function generateCourse() {
     const response = await fetch("/api/course", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ time, mood, move }),
+      body: JSON.stringify({ time, mood, move, count }), // ← count を追加
     });
 
     if (!response.ok) throw new Error("サーバーエラー");
