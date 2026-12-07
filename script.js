@@ -470,6 +470,7 @@ function submitReview() {
 /* ---------- QRスキャナー ---------- */
 
 let qrScanner = null;
+let qrProcessing = false;
 
 async function openScanner() {
     const el = $("#scanner");
@@ -494,39 +495,54 @@ async function openScanner() {
                 qrbox: { width: 250, height: 250 }
             },
 
-            (decodedText) => {
-    // QRコードから店舗IDを取得
-    let shopId = "";
+async (decodedText) => {
+    if (qrProcessing) return;
+    qrProcessing = true;
 
     try {
+        // QRコードから店舗専用トークンを取得
         const url = new URL(decodedText);
-        shopId = url.searchParams.get("shop_id");
-    } catch (err) {
-        // URLではない場合は読み取った文字列を店舗IDとして扱う
-        shopId = decodedText;
-    }
+        const token = url.searchParams.get("token");
 
-    // 店舗情報を確認
-    const shops = {
-        "001": "大友パン店",
-        "002": "ベーカリーロミオ",
-        "003": "郡山ブラックのお店"
-    };
+        if (!token) {
+            $("#scan-msg").textContent = "QRコードが正しくありません。";
+            return;
+        }
 
-    const shopName = shops[shopId];
+        // スキャナーを停止
+        await closeScanner();
 
-    if (!shopName) {
-        $("#scan-msg").textContent = "登録されていない店舗です。";
-        return;
-    }
+        // PHPから店舗情報を取得
+        const response = await fetch(
+            "shop_lookup.php?token=" + encodeURIComponent(token)
+        );
 
-    // 店舗名をレビュー画面に表示
-    $("#review-shop-name").textContent = shopName;
+        if (!response.ok) {
+            throw new Error("店舗情報を取得できませんでした");
+        }
 
-    // スキャナーを閉じてレビュー画面へ移動
-    closeScanner().then(() => {
+        const shop = await response.json();
+
+        if (!shop.success) {
+            alert("登録されていない店舗です。");
+            return;
+        }
+
+        // 店舗情報を保存
+        window.currentReviewShopId = shop.shop_id;
+
+        // レビュー画面に店舗名を表示
+        $("#review-shop-name").textContent = shop.shop_name;
+
+        // レビュー画面へ移動
         showScreen("review");
-    });
+
+    } catch (err) {
+        console.error(err);
+        alert("店舗情報の取得に失敗しました。");
+    } finally {
+        qrProcessing = false;
+    }
 },
             () => {
                 // 読み取り途中のエラーは無視します
