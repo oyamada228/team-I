@@ -711,3 +711,34 @@ if ("BarcodeDetector" in window) {
 } else {
     console.log("QRコード読み取りに対応していません");
 }
+
+/* =========================================================
+   【開発テスト用】QR読み取りをスキップしてレビュー画面を開くボタン
+   ※本番公開時はこのブロックごと削除してください
+   ========================================================= */
+(() => {
+  const testBtn = document.createElement("button");
+  testBtn.textContent = "🧪 レビューテスト";
+  Object.assign(testBtn.style, {
+    position: "fixed",
+    top: "12px",
+    right: "12px",
+    zIndex: "9999",
+    padding: "6px 12px",
+    borderRadius: "999px",
+    background: "#26223b",
+    color: "#dfff3f",
+    fontSize: "11px",
+    fontWeight: "800",
+    boxShadow: "0 4px 12px rgba(0,0,0,0.25)",
+  });
+
+  testBtn.addEventListener("click", () => {
+    // QR読み取り成功時と同じ処理を再現
+    const shopEl = document.getElementById("review-shop-name");
+    if (shopEl) shopEl.textContent = "大友パン店";
+    showScreen("review");
+  });
+
+  document.body.appendChild(testBtn);
+})();
