@@ -1,1227 +1,806 @@
 
 /* =========================================================
-   ともり：独立した地図画面
+   ともり：Google Maps・店舗表示・GPS記録・灯す機能
 
-   ・コース画面内の #map には触れない
-   ・地図タブの #main-map だけを管理
-   ・Google Mapsを使用
+   ・#main-map だけを管理する
+   ・APIから郡山の店舗情報を取得
    ・店舗マーカー表示
-   ・店舗の種類で絞り込み
-   ・料理の種類で絞り込み
-   ・店舗名、料理名でキーワード検索
-   ・検索結果件数表示
-   ・検索条件リセット
-   ・見つけるモード / 灯したモード
-   ・GPSで訪問した道を記録
-   ========================================================= */
+   ・店舗名、料理名、種類で絞り込み
+   ・Googleマップへのリンク
+   ・見つける / 灯した モード切り替え
+   ・GPSで歩いた道を記録
+   ・歩いた道を黄色く光らせる
+   ・GPS記録をlocalStorageに保存
+========================================================= */
 
 (() => {
+    "use strict";
 
-    // =========================================
-    // 基本設定
-    // =========================================
+    /* =====================================================
+       基本設定
+    ===================================================== */
 
-   const API_BASE_URL = "http://192.168.4.34:5157/api";
+    const API_BASE_URL = "http://192.168.4.34:5157/api";
 
     const DEFAULT_CENTER = {
         lat: 37.3980,
         lng: 140.3881
     };
 
+    const DEFAULT_ZOOM = 14;
+
     const VISIT_LOG_KEY = "tomoriVisitedPath_v1";
 
+    const MIN_DISTANCE_METERS = 8;
+
+    const MAX_PATH_POINTS = 5000;
+
+    /* =====================================================
+       変数
+    ===================================================== */
+
     let mainMap = null;
-    let shops = [];
-    let shopMarkers = [];
-
-    let visitedPolyline = null;
-    let glowPolyline = null;
-
-    let gpsWatchId = null;
-    let currentMode = "discover";
 
     let infoWindow = null;
+
+    let shopMarkers = [];
+
+    let shops = [];
+
+    let gpsWatchId = null;
+
+    let currentMode = "discover";
+
     let path = loadPath();
 
-    const $ = selector => document.querySelector(selector);
+    let glowPolyline = null;
 
+    let mainPolyline = null;
 
-    // =========================================
-    // GPS記録データの読み込み
-    // =========================================
+    let mapInitialized = false;
 
-    function loadPath() {
+    /* =====================================================
+       HTML要素取得
+    ===================================================== */
 
-        try {
+    const $ = (selector) => document.querySelector(selector);
 
-            const saved = JSON.parse(
-                localStorage.getItem(VISIT_LOG_KEY) || "[]"
-            );
+    /* =====================================================
+       Google Maps 初期化
+    ===================================================== */
 
-            return Array.isArray(saved) ? saved : [];
-
-        } catch (error) {
-
-            console.error("GPS記録の読み込みエラー:", error);
-
-            return [];
-
-        }
-
-    }
-
-
-    // =========================================
-    // GPS記録データの保存
-    // =========================================
-
-    function savePath() {
-
-        try {
-
-            localStorage.setItem(
-                VISIT_LOG_KEY,
-                JSON.stringify(path)
-            );
-
-        } catch (error) {
-
-            console.error("GPS記録の保存エラー:", error);
-
-            updateLitStatus(
-                "GPS記録を保存できませんでした。"
-            );
-
-        }
-
-    }
-
-
-    // =========================================
-    // HTMLエスケープ
-    // =========================================
-
-    function escapeHtml(value) {
-
-        return String(value ?? "").replace(/[&<>"']/g, ch => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#39;"
-        })[ch]);
-
-    }
-
-
-    // =========================================
-    // Google Maps読み込み確認
-    // =========================================
-
-    function mapsAvailable() {
-
-        return !!(
-            window.google &&
-            window.google.maps
-        );
-
-    }
-
-
-    // =========================================
-    // Google Mapsへのリンク
-    // =========================================
-
-    function makeGoogleMapsUrl(shop) {
-
-        const queryParts = [
-            shop.name,
-            shop.address,
-            "郡山市",
-            "福島県"
-        ].filter(value => value && String(value).trim());
-
-        const query = queryParts.join(" ");
-
-        const params = new URLSearchParams({
-            api: "1",
-            query: query
-        });
-
-        return `https://www.google.com/maps/search/?${params.toString()}`;
-
-    }
-
-
-    // =========================================
-    // 店舗の料理名を取得
-    // =========================================
-
-    function getFoodNames(shop) {
-
-        return (shop.foods || []).map(food => {
-
-            if (typeof food === "string") {
-                return food;
-            }
-
-            return food?.name || "";
-
-        }).filter(Boolean);
-
-    }
-
-
-    // =========================================
-    // Google Maps読み込み完了時
-    // =========================================
-
-    window.initMapCallback = function () {
-
-        if ($("#screen-map")?.classList.contains("active")) {
-
-            window.initMainMap();
-
-        }
-
+    window.initMap = function () {
+        initializeMap();
     };
 
-
-    // =========================================
-    // メイン地図初期化
-    // =========================================
-
-    window.initMainMap = async function () {
-
+    function initializeMap() {
         const mapElement = $("#main-map");
 
-        if (!mapElement) return;
-
-        if (!mapsAvailable()) {
-
-            console.log("Google Mapsを読み込み中です。");
-
+        if (!mapElement) {
+            console.warn("#main-map が見つかりません");
             return;
-
         }
 
-        // 初回だけ地図を作成
-        if (!mainMap) {
-
-            mainMap = new google.maps.Map(
-                mapElement,
-                {
-                    center: DEFAULT_CENTER,
-                    zoom: 13,
-
-                    mapTypeControl: false,
-                    streetViewControl: false,
-                    fullscreenControl: false
-                }
-            );
-
-            infoWindow = new google.maps.InfoWindow();
-
-            await loadAreaCenter();
-
-            await loadShops();
-
-            applyMode();
-
-            drawVisitedPath();
-
-        } else {
-
-            // 2回目以降は地図を再表示
-            google.maps.event.trigger(
-                mainMap,
-                "resize"
-            );
-
-            applyMode();
-
+        if (!window.google || !google.maps) {
+            console.error("Google Mapsが読み込まれていません");
+            return;
         }
 
-    };
+        if (mapInitialized) return;
 
+        mapInitialized = true;
 
-    // =========================================
-    // 地域情報取得
-    // =========================================
+        mainMap = new google.maps.Map(mapElement, {
+            center: DEFAULT_CENTER,
+            zoom: DEFAULT_ZOOM,
 
-    async function loadAreaCenter() {
+            mapTypeControl: false,
+            streetViewControl: false,
+            fullscreenControl: true,
 
-        try {
+            gestureHandling: "greedy"
+        });
 
-            const response = await fetch(
-                `${API_BASE_URL}/Areas`
-            );
+        infoWindow = new google.maps.InfoWindow();
 
-            if (!response.ok) {
-                throw new Error("地域情報を取得できませんでした。");
-            }
+        loadShops();
 
-            const areas = await response.json();
+        drawVisitedPath();
 
-            const koriyama = areas.find(
-                area => area.name === "郡山市"
-            );
+        updateGpsButtons();
 
-            if (koriyama) {
-
-                const center = {
-                    lat: Number(koriyama.lat),
-                    lng: Number(koriyama.lng)
-                };
-
-                if (
-                    Number.isFinite(center.lat) &&
-                    Number.isFinite(center.lng)
-                ) {
-
-                    mainMap.setCenter(center);
-
-                }
-
-            }
-
-        } catch (error) {
-
-            console.error(
-                "地域情報取得エラー:",
-                error
-            );
-
-        }
-
+        updateLitStatus();
     }
 
-
-    // =========================================
-    // 店舗情報取得
-    // =========================================
+    /* =====================================================
+       APIから店舗情報を取得
+    ===================================================== */
 
     async function loadShops() {
-
         try {
-
-            const response = await fetch(
-                `${API_BASE_URL}/Shops`
-            );
+            const response = await fetch(`${API_BASE_URL}/Shops`);
 
             if (!response.ok) {
-                throw new Error("店舗情報を取得できませんでした。");
+                throw new Error(`店舗取得エラー：${response.status}`);
             }
 
             const data = await response.json();
 
             shops = Array.isArray(data) ? data : [];
 
-            console.log("取得した店舗データ:", shops);
+            displayShops();
 
-            renderShopMarkers();
+            console.log("店舗データ取得成功:", shops);
 
         } catch (error) {
-
-            console.error(
-                "店舗情報取得エラー:",
-                error
-            );
-
-            const countElement =
-                $("#map-filter-result-count");
-
-            if (countElement) {
-
-                countElement.textContent =
-                    "店舗情報を取得できませんでした。";
-
-            }
-
+            console.error("店舗データ取得失敗:", error);
         }
-
     }
 
+    /* =====================================================
+       店舗マーカー表示
+    ===================================================== */
 
-    // =========================================
-    // 店舗マーカーをすべて削除
-    // =========================================
+    function displayShops() {
+        if (!mainMap) return;
 
-    function clearShopMarkers() {
-
-        shopMarkers.forEach(marker => {
-
-            marker.setMap(null);
-
-        });
-
-        shopMarkers = [];
-
-    }
-
-
-    // =========================================
-    // 店舗の絞り込み
-    // =========================================
-
-    function filterShops() {
-
-        // キーワード
-        const keyword = (
-            $("#map-shop-search")?.value || ""
-        ).trim().toLowerCase();
-
-        // 店舗の種類
-        const selectedKind =
-            $("#map-kind-filter")?.value || "all";
-
-        // 料理の種類
-        const selectedFood =
-            $("#map-food-filter")?.value || "all";
-
-
-        // 郡山の郷土料理として扱う料理名
-        const localFoods = [
-            "クリームボックス",
-            "郡山ブラック",
-            "こおりやまグリーンカレー",
-            "鯉",
-            "馬刺し",
-            "伊達鶏",
-            "うねめ牛",
-            "キャベツ餅",
-            "いか人参",
-            "御前人参",
-            "箸鯉味"
-        ];
-
-
-        return shops.filter(shop => {
-
-            const foodNames = getFoodNames(shop);
-
-
-            // ---------------------------------
-            // ① 店舗の種類
-            // ---------------------------------
-
-            const kindMatch =
-                selectedKind === "all" ||
-                shop.kind === selectedKind;
-
-
-            // ---------------------------------
-            // ② 料理の種類
-            // ---------------------------------
-
-            let foodMatch = true;
-
-            if (selectedFood !== "all") {
-
-                if (selectedFood === "郷土料理") {
-
-                    foodMatch = foodNames.some(food =>
-
-                        localFoods.some(localFood =>
-
-                            food.includes(localFood)
-
-                        )
-
-                    );
-
-                } else {
-
-                    foodMatch = foodNames.some(food =>
-
-                        food.includes(selectedFood)
-
-                    );
-
-                }
-
-            }
-
-
-            // ---------------------------------
-            // ③ キーワード検索
-            // ---------------------------------
-
-            const searchTarget = [
-
-                shop.name || "",
-                shop.address || "",
-                shop.comment || "",
-                ...foodNames
-
-            ].join(" ").toLowerCase();
-
-
-            const keywordMatch =
-                keyword === "" ||
-                searchTarget.includes(keyword);
-
-
-            // ---------------------------------
-            // 3条件すべて一致した店舗だけ表示
-            // ---------------------------------
-
-            return (
-                kindMatch &&
-                foodMatch &&
-                keywordMatch
-            );
-
-        });
-
-    }
-
-
-    // =========================================
-    // 店舗マーカー表示
-    // =========================================
-
-    function renderShopMarkers() {
-
-        if (!mainMap || !mapsAvailable()) return;
-
-        // 以前のマーカーを削除
         clearShopMarkers();
 
-        // 条件に合う店舗を取得
-        const filteredShops = filterShops();
+        const keyword = ($("#map-shop-search")?.value || "")
+            .trim()
+            .toLowerCase();
 
+        const kindFilter = getSelectedShopKind();
 
-        // -------------------------------------
-        // 検索結果件数
-        // -------------------------------------
+        const filteredShops = shops.filter(shop => {
+            const shopName = shop.name || "";
 
-        const countElement =
-            $("#map-filter-result-count");
+            const foods = Array.isArray(shop.foods)
+                ? shop.foods.map(food => {
+                    return typeof food === "string"
+                        ? food
+                        : food.name || "";
+                }).join(" ")
+                : "";
 
-        if (countElement) {
+            const comment = shop.comment || "";
 
-            countElement.textContent =
-                `${filteredShops.length}件の店舗が見つかりました`;
+            const searchText = `${shopName} ${foods} ${comment}`
+                .toLowerCase();
 
-        }
+            const matchesKeyword =
+                !keyword || searchText.includes(keyword);
 
+            const matchesKind =
+                !kindFilter ||
+                kindFilter === "all" ||
+                shop.kind === kindFilter;
 
-        // -------------------------------------
-        // マーカー作成
-        // -------------------------------------
+            return matchesKeyword && matchesKind;
+        });
 
         filteredShops.forEach(shop => {
-
             const lat = Number(shop.lat);
             const lng = Number(shop.lng);
 
-            // 座標が正しくない店舗はスキップ
-            if (
-                !Number.isFinite(lat) ||
-                !Number.isFinite(lng) ||
-                (lat === 0 && lng === 0)
-            ) {
-
+            if (!Number.isFinite(lat) || !Number.isFinite(lng)) {
                 return;
-
             }
 
-
-            const position = {
-                lat: lat,
-                lng: lng
-            };
-
-
             const marker = new google.maps.Marker({
-
-                position: position,
+                position: {
+                    lat: lat,
+                    lng: lng
+                },
 
                 map: mainMap,
 
                 title: shop.name || "店舗"
-
             });
-
-
-            // ---------------------------------
-            // マーカークリック
-            // ---------------------------------
 
             marker.addListener("click", () => {
-
-                const foodText =
-                    getFoodNames(shop).join("、");
-
-
-                const content = `
-
-                    <div class="map-info-window">
-
-                        <h3>
-                            ${escapeHtml(shop.name)}
-                        </h3>
-
-                        <p>
-                            ${escapeHtml(shop.address || "住所未登録")}
-                        </p>
-
-                        <p>
-                            ${escapeHtml(shop.comment || "")}
-                        </p>
-
-                        <p>
-                            料理：
-                            ${escapeHtml(foodText || "登録なし")}
-                        </p>
-
-                        <a
-                            href="${makeGoogleMapsUrl(shop)}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                        >
-                            Google Mapsで写真・詳細を見る
-                        </a>
-
-                    </div>
-
-                `;
-
-
-                infoWindow.setContent(content);
-
-                infoWindow.open(
-                    mainMap,
-                    marker
-                );
-
+                showShopInfo(shop, marker);
             });
 
-
             shopMarkers.push(marker);
+        });
+    }
 
+    /* =====================================================
+       店舗マーカーを削除
+    ===================================================== */
+
+    function clearShopMarkers() {
+        shopMarkers.forEach(marker => {
+            marker.setMap(null);
         });
 
+        shopMarkers = [];
     }
 
+    /* =====================================================
+       店舗の種類を取得
+    ===================================================== */
 
-    // =========================================
-    // 検索実行
-    // =========================================
+    function getSelectedShopKind() {
+        const select = $("#map-shop-kind");
 
-    function executeShopSearch() {
-
-        if (
-            currentMode === "discover" &&
-            mainMap
-        ) {
-
-            renderShopMarkers();
-
+        if (select) {
+            return select.value;
         }
 
+        const checked = $('input[name="shop-kind"]:checked');
+
+        if (checked) {
+            return checked.value;
+        }
+
+        return "all";
     }
 
+    /* =====================================================
+       店舗情報ウィンドウ
+    ===================================================== */
 
-    // =========================================
-    // 検索ボタン
-    // =========================================
+    function showShopInfo(shop, marker) {
+        const foods = Array.isArray(shop.foods)
+            ? shop.foods.map(food => {
+                return typeof food === "string"
+                    ? food
+                    : food.name || "";
+            }).filter(Boolean).join("、")
+            : "登録なし";
 
-    $("#map-search-button")?.addEventListener(
-        "click",
-        executeShopSearch
-    );
+        const name = escapeHtml(shop.name || "店舗名なし");
 
+        const address = escapeHtml(shop.address || "住所情報なし");
 
-    // =========================================
-    // Enterキーで検索
-    // =========================================
+        const kind = escapeHtml(shop.kind || "未分類");
 
-    $("#map-shop-search")?.addEventListener(
-        "keydown",
-        event => {
+        const comment = escapeHtml(shop.comment || "");
 
-            if (event.key === "Enter") {
+        const googleMapsUrl =
+            `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+                `${shop.name || ""} ${shop.address || ""}`
+            )}`;
 
-                event.preventDefault();
+        const content = `
+            <div style="max-width:260px; padding:5px;">
+                <h3 style="margin:0 0 8px;">${name}</h3>
 
-                executeShopSearch();
+                <p style="margin:4px 0;">
+                    <strong>住所：</strong>${address}
+                </p>
 
-            }
+                <p style="margin:4px 0;">
+                    <strong>種類：</strong>${kind}
+                </p>
 
-        }
-    );
+                <p style="margin:4px 0;">
+                    <strong>料理：</strong>${escapeHtml(foods)}
+                </p>
 
+                <p style="margin:4px 0;">
+                    ${comment}
+                </p>
 
-    // =========================================
-    // 店舗の種類が変更されたとき
-    // =========================================
+                <p style="margin-top:10px;">
+                    <a href="${googleMapsUrl}"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        Googleマップで詳しく見る
+                    </a>
+                </p>
+            </div>
+        `;
 
-    $("#map-kind-filter")?.addEventListener(
-        "change",
-        executeShopSearch
-    );
+        infoWindow.setContent(content);
 
+        infoWindow.open(mainMap, marker);
+    }
 
-    // =========================================
-    // 料理の種類が変更されたとき
-    // =========================================
+    /* =====================================================
+       HTMLエスケープ
+    ===================================================== */
 
-    $("#map-food-filter")?.addEventListener(
-        "change",
-        executeShopSearch
-    );
+    function escapeHtml(value) {
+        return String(value)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+    }
 
+    /* =====================================================
+       見つける / 灯した モード切り替え
+    ===================================================== */
 
-    // =========================================
-    // 検索条件リセット
-    // =========================================
+    function changeMapMode(mode) {
+        currentMode = mode;
 
-    $("#map-filter-reset")?.addEventListener(
-        "click",
-        () => {
+        document.querySelectorAll("[data-map-mode]").forEach(button => {
+            const isActive = button.dataset.mapMode === mode;
 
-            const keyword = $("#map-shop-search");
-            const kind = $("#map-kind-filter");
-            const food = $("#map-food-filter");
+            button.classList.toggle("active", isActive);
 
-            if (keyword) {
-                keyword.value = "";
-            }
-
-            if (kind) {
-                kind.value = "all";
-            }
-
-            if (food) {
-                food.value = "all";
-            }
-
-            executeShopSearch();
-
-        }
-    );
-
-
-    // =========================================
-    // 見つけるモード / 灯したモード
-    // =========================================
-
-    function applyMode() {
+            button.setAttribute(
+                "aria-pressed",
+                String(isActive)
+            );
+        });
 
         if (!mainMap) return;
 
+        if (mode === "lit") {
+            clearShopMarkers();
 
-        // モードボタンの状態
-        document.querySelectorAll("[data-map-mode]")
-            .forEach(button => {
-
-                button.classList.toggle(
-                    "active",
-                    button.dataset.mapMode === currentMode
-                );
-
+            mainMap.setOptions({
+                styles: getDarkMapStyle()
             });
 
+            drawVisitedPath();
 
-        const litInfo = $("#lit-info");
+            updateLitStatus();
 
-        if (litInfo) {
-
-            litInfo.hidden =
-                currentMode !== "lit";
-
-        }
-
-
-        // -------------------------------------
-        // 見つけるモード
-        // -------------------------------------
-
-        if (currentMode === "discover") {
-
+        } else {
             mainMap.setOptions({
                 styles: []
             });
 
-            renderShopMarkers();
-
-        }
-
-
-        // -------------------------------------
-        // 灯したモード
-        // -------------------------------------
-
-        else {
-
-            // 店舗マーカーを非表示
-            clearShopMarkers();
-
-
-            // 夜の地図デザイン
-            mainMap.setOptions({
-
-                styles: [
-
-                    {
-                        elementType: "geometry",
-
-                        stylers: [
-                            { color: "#171923" }
-                        ]
-
-                    },
-
-                    {
-                        elementType: "labels.text.fill",
-
-                        stylers: [
-                            { color: "#c8c3b8" }
-                        ]
-
-                    },
-
-                    {
-                        elementType: "labels.text.stroke",
-
-                        stylers: [
-                            { color: "#171923" }
-                        ]
-
-                    },
-
-                    {
-                        featureType: "road",
-
-                        elementType: "geometry",
-
-                        stylers: [
-                            { color: "#393746" }
-                        ]
-
-                    },
-
-                    {
-                        featureType: "water",
-
-                        elementType: "geometry",
-
-                        stylers: [
-                            { color: "#101b2a" }
-                        ]
-
-                    },
-
-                    {
-                        featureType: "poi",
-
-                        elementType: "geometry",
-
-                        stylers: [
-                            { color: "#252638" }
-                        ]
-
-                    }
-
-                ]
-
-            });
-
+            displayShops();
 
             drawVisitedPath();
-
         }
-
-
-        updateLitStatus();
-
     }
 
+    /* =====================================================
+       灯したモード用の暗い地図
+    ===================================================== */
 
-    // =========================================
-    // 訪問した道を描画
-    // =========================================
-
-    function drawVisitedPath() {
-
-        if (!mainMap || !mapsAvailable()) return;
-
-
-        // 古い線を削除
-        if (visitedPolyline) {
-
-            visitedPolyline.setMap(null);
-
-        }
-
-        if (glowPolyline) {
-
-            glowPolyline.setMap(null);
-
-        }
-
-        visitedPolyline = null;
-        glowPolyline = null;
-
-
-        // 2地点未満なら線を描かない
-        if (path.length < 2) return;
-
-
-        const routePath = path.map(point => ({
-
-            lat: Number(point.lat),
-
-            lng: Number(point.lng)
-
-        }));
-
-
-        // -------------------------------------
-        // 光の縁取り
-        // -------------------------------------
-
-        glowPolyline = new google.maps.Polyline({
-
-            path: routePath,
-
-            geodesic: true,
-
-            strokeColor: "#ffb84d",
-
-            strokeOpacity: 0.28,
-
-            strokeWeight: 15,
-
-            map: mainMap,
-
-            zIndex: 9
-
-        });
-
-
-        // -------------------------------------
-        // 中心の明るい道
-        // -------------------------------------
-
-        visitedPolyline = new google.maps.Polyline({
-
-            path: routePath,
-
-            geodesic: true,
-
-            strokeColor: "#ffd36a",
-
-            strokeOpacity: 1,
-
-            strokeWeight: 7,
-
-            map: mainMap,
-
-            zIndex: 10
-
-        });
-
+    function getDarkMapStyle() {
+        return [
+            {
+                elementType: "geometry",
+                stylers: [{ color: "#171923" }]
+            },
+            {
+                elementType: "labels.text.fill",
+                stylers: [{ color: "#a8a8b3" }]
+            },
+            {
+                elementType: "labels.text.stroke",
+                stylers: [{ color: "#171923" }]
+            },
+            {
+                featureType: "road",
+                elementType: "geometry",
+                stylers: [{ color: "#343746" }]
+            },
+            {
+                featureType: "road",
+                elementType: "geometry.stroke",
+                stylers: [{ color: "#252936" }]
+            },
+            {
+                featureType: "water",
+                elementType: "geometry",
+                stylers: [{ color: "#101a2a" }]
+            },
+            {
+                featureType: "poi",
+                stylers: [{ visibility: "off" }]
+            },
+            {
+                featureType: "transit",
+                stylers: [{ visibility: "off" }]
+            }
+        ];
     }
 
-
-    // =========================================
-    // GPS記録の状態表示
-    // =========================================
-
-    function updateLitStatus(message) {
-
-        const status = $("#lit-status");
-
-        if (!status) return;
-
-
-        if (message) {
-
-            status.textContent = message;
-
-        }
-
-        else if (gpsWatchId !== null) {
-
-            status.textContent =
-                `GPS記録中：${path.length}地点を記録しています。`;
-
-        }
-
-        else {
-
-            status.textContent =
-                `保存済み：${path.length}地点。記録を開始すると歩いた道をこの端末に保存します。`;
-
-        }
-
-    }
-
-
-    // =========================================
-    // GPS記録開始
-    // =========================================
+    /* =====================================================
+       GPS記録開始
+    ===================================================== */
 
     function startRecording() {
+        if (gpsWatchId !== null) {
+            return;
+        }
 
         if (!navigator.geolocation) {
+            updateGpsButtons();
 
             updateLitStatus(
                 "このブラウザでは位置情報を利用できません。"
             );
 
             return;
-
         }
 
+        if (!window.isSecureContext) {
+            updateGpsButtons();
 
-        if (gpsWatchId !== null) return;
-
-
-        gpsWatchId = navigator.geolocation.watchPosition(
-
-            position => {
-
-                const point = {
-
-                    lat: position.coords.latitude,
-
-                    lng: position.coords.longitude,
-
-                    at: Date.now()
-
-                };
-
-
-                const previous =
-                    path[path.length - 1];
-
-
-                // 8メートル以上移動した場合だけ保存
-                if (
-
-                    !previous ||
-
-                    distanceMeters(previous, point) >= 8
-
-                ) {
-
-                    path.push(point);
-
-
-                    // 最大5000地点
-                    if (path.length > 5000) {
-
-                        path = path.slice(-5000);
-
-                    }
-
-
-                    savePath();
-
-                    drawVisitedPath();
-
-
-                    if (path.length === 1 && mainMap) {
-
-                        mainMap.setCenter(point);
-
-                    }
-
-
-                    updateLitStatus();
-
-                }
-
-            },
-
-
-            error => {
-
-                console.error(
-                    "GPSエラー:",
-                    error
-                );
-
-                stopRecording();
-
-                updateLitStatus(
-                    "位置情報を取得できませんでした。ブラウザの位置情報許可とHTTPS接続を確認してください。"
-                );
-
-            },
-
-
-            {
-
-                enableHighAccuracy: true,
-
-                maximumAge: 5000,
-
-                timeout: 15000
-
-            }
-
-        );
-
-
-        updateLitStatus(
-            "GPS記録を開始しました。移動中は位置情報を使用します。"
-        );
-
-    }
-
-
-    // =========================================
-    // GPS記録停止
-    // =========================================
-
-    function stopRecording() {
-
-        if (gpsWatchId !== null) {
-
-            navigator.geolocation.clearWatch(
-                gpsWatchId
+            updateLitStatus(
+                "GPSを使うにはHTTPSまたはlocalhostで開いてください。"
             );
+
+            return;
+        }
+
+        try {
+            gpsWatchId = navigator.geolocation.watchPosition(
+
+                /* GPS位置情報を取得できたとき */
+                position => {
+                    const point = {
+                        lat: position.coords.latitude,
+                        lng: position.coords.longitude,
+                        at: Date.now()
+                    };
+
+                    const previous = path[path.length - 1];
+
+                    if (
+                        !previous ||
+                        distanceMeters(previous, point) >= MIN_DISTANCE_METERS
+                    ) {
+                        path.push(point);
+
+                        if (path.length > MAX_PATH_POINTS) {
+                            path = path.slice(-MAX_PATH_POINTS);
+                        }
+
+                        savePath();
+
+                        drawVisitedPath();
+
+                        if (path.length === 1 && mainMap) {
+                            mainMap.setCenter(point);
+                            mainMap.setZoom(17);
+                        }
+
+                        updateLitStatus();
+                    }
+                },
+
+                /* GPS取得に失敗したとき */
+                error => {
+                    console.error("GPSエラー:", error);
+
+                    stopRecording();
+
+                    let message =
+                        "位置情報を取得できませんでした。";
+
+                    if (error.code === 1) {
+                        message =
+                            "位置情報の利用が拒否されています。ブラウザの設定を確認してください。";
+                    } else if (error.code === 2) {
+                        message =
+                            "現在地を取得できません。GPSや通信環境を確認してください。";
+                    } else if (error.code === 3) {
+                        message =
+                            "位置情報の取得がタイムアウトしました。";
+                    }
+
+                    updateLitStatus(message);
+                },
+
+                {
+                    enableHighAccuracy: true,
+                    maximumAge: 5000,
+                    timeout: 15000
+                }
+            );
+
+            updateGpsButtons();
+
+            updateLitStatus(
+                "GPS記録を開始しました。移動すると道が記録されます。"
+            );
+
+        } catch (error) {
+            console.error("GPS開始エラー:", error);
 
             gpsWatchId = null;
 
+            updateGpsButtons();
+
+            updateLitStatus("GPSを開始できませんでした。");
         }
-
-        updateLitStatus(
-            "GPS記録を停止しました。"
-        );
-
     }
 
+    /* =====================================================
+       GPS記録停止
+    ===================================================== */
 
-    // =========================================
-    // 2地点間の距離計算
-    // =========================================
+    function stopRecording() {
+        if (gpsWatchId !== null) {
+            navigator.geolocation.clearWatch(gpsWatchId);
 
-    function distanceMeters(a, b) {
+            gpsWatchId = null;
+        }
 
-        const rad = value =>
-            value * Math.PI / 180;
+        updateGpsButtons();
 
+        updateLitStatus("GPS記録を停止しました。");
 
-        const dLat = rad(b.lat - a.lat);
-
-        const dLng = rad(b.lng - a.lng);
-
-
-        const x =
-
-            Math.sin(dLat / 2) ** 2 +
-
-            Math.cos(rad(a.lat)) *
-
-            Math.cos(rad(b.lat)) *
-
-            Math.sin(dLng / 2) ** 2;
-
-
-        return (
-
-            6371000 *
-
-            2 *
-
-            Math.atan2(
-
-                Math.sqrt(x),
-
-                Math.sqrt(1 - x)
-
-            )
-
-        );
-
+        savePath();
     }
 
+    /* =====================================================
+       GPSボタンの有効・無効を切り替え
+    ===================================================== */
 
-    // =========================================
-    // モード切り替え・GPSボタン操作
-    // =========================================
+    function updateGpsButtons() {
+        const startButton = $("#start-location-record");
 
-    document.addEventListener(
-        "click",
-        event => {
+        const stopButton = $("#stop-location-record");
 
-            // ---------------------------------
-            // 地図モード切り替え
-            // ---------------------------------
+        const isRecording = gpsWatchId !== null;
 
-            const modeButton =
-                event.target.closest("[data-map-mode]");
-
-            if (modeButton) {
-
-                currentMode =
-                    modeButton.dataset.mapMode;
-
-                if (mainMap) {
-
-                    applyMode();
-
-                }
-
-                return;
-
-            }
-
-
-            // ---------------------------------
-            // GPS記録開始
-            // ---------------------------------
-
-            if (
-                event.target.closest("#start-location-record")
-            ) {
-
-                startRecording();
-
-                return;
-
-            }
-
-
-            // ---------------------------------
-            // GPS記録停止
-            // ---------------------------------
-
-            if (
-                event.target.closest("#stop-location-record")
-            ) {
-
-                stopRecording();
-
-            }
-
+        if (startButton) {
+            startButton.disabled = isRecording;
         }
-    );
 
-
-    // =========================================
-    // ブラウザを閉じたり非表示にした場合
-    // GPS記録を停止
-    // =========================================
-
-    document.addEventListener(
-        "visibilitychange",
-        () => {
-
-            if (document.hidden) {
-
-                stopRecording();
-
-            }
-
+        if (stopButton) {
+            stopButton.disabled = !isRecording;
         }
-    );
+    }
 
+    /* =====================================================
+       GPS状態表示
+    ===================================================== */
+
+    function updateLitStatus(message) {
+        const statusElement = $("#lit-status");
+
+        if (!statusElement) return;
+
+        if (message) {
+            statusElement.textContent = message;
+            return;
+        }
+
+        if (gpsWatchId !== null) {
+            statusElement.textContent =
+                `GPS記録中：${path.length}地点を記録しています。`;
+        } else {
+            statusElement.textContent =
+                `保存済み：${path.length}地点。記録を開始すると歩いた道をこの端末に保存します。`;
+        }
+    }
+
+    /* =====================================================
+       歩いた距離を計算
+    ===================================================== */
+
+    function distanceMeters(point1, point2) {
+        const R = 6371000;
+
+        const lat1 = point1.lat * Math.PI / 180;
+
+        const lat2 = point2.lat * Math.PI / 180;
+
+        const deltaLat =
+            (point2.lat - point1.lat) * Math.PI / 180;
+
+        const deltaLng =
+            (point2.lng - point1.lng) * Math.PI / 180;
+
+        const a =
+            Math.sin(deltaLat / 2) ** 2 +
+            Math.cos(lat1) *
+            Math.cos(lat2) *
+            Math.sin(deltaLng / 2) ** 2;
+
+        const c =
+            2 * Math.atan2(
+                Math.sqrt(a),
+                Math.sqrt(1 - a)
+            );
+
+        return R * c;
+    }
+
+    /* =====================================================
+       保存済みの道を地図に描画
+    ===================================================== */
+
+    function drawVisitedPath() {
+        if (!mainMap || !window.google || !google.maps) {
+            return;
+        }
+
+        if (glowPolyline) {
+            glowPolyline.setMap(null);
+            glowPolyline = null;
+        }
+
+        if (mainPolyline) {
+            mainPolyline.setMap(null);
+            mainPolyline = null;
+        }
+
+        if (path.length < 2) {
+            return;
+        }
+
+        const coordinates = path.map(point => ({
+            lat: Number(point.lat),
+            lng: Number(point.lng)
+        })).filter(point => {
+            return Number.isFinite(point.lat) &&
+                   Number.isFinite(point.lng);
+        });
+
+        if (coordinates.length < 2) return;
+
+        /* 外側の光 */
+        glowPolyline = new google.maps.Polyline({
+            path: coordinates,
+
+            geodesic: true,
+
+            strokeColor: "#FFD54A",
+
+            strokeOpacity: 0.35,
+
+            strokeWeight: 15,
+
+            clickable: false,
+
+            map: mainMap,
+
+            zIndex: 1
+        });
+
+        /* 中央の黄色い線 */
+        mainPolyline = new google.maps.Polyline({
+            path: coordinates,
+
+            geodesic: true,
+
+            strokeColor: "#FFE680",
+
+            strokeOpacity: 1,
+
+            strokeWeight: 5,
+
+            clickable: false,
+
+            map: mainMap,
+
+            zIndex: 2
+        });
+    }
+
+    /* =====================================================
+       GPS記録を保存
+    ===================================================== */
+
+    function savePath() {
+        try {
+            localStorage.setItem(
+                VISIT_LOG_KEY,
+                JSON.stringify(path)
+            );
+        } catch (error) {
+            console.error("GPS記録の保存に失敗:", error);
+        }
+    }
+
+    /* =====================================================
+       GPS記録を読み込み
+    ===================================================== */
+
+    function loadPath() {
+        try {
+            const saved = localStorage.getItem(VISIT_LOG_KEY);
+
+            if (!saved) return [];
+
+            const data = JSON.parse(saved);
+
+            if (!Array.isArray(data)) return [];
+
+            return data.filter(point => {
+                return (
+                    Number.isFinite(Number(point.lat)) &&
+                    Number.isFinite(Number(point.lng))
+                );
+            });
+
+        } catch (error) {
+            console.error("GPS記録の読み込みに失敗:", error);
+
+            return [];
+        }
+    }
+
+    /* =====================================================
+       イベント設定
+    ===================================================== */
+
+    document.addEventListener("click", event => {
+
+        /* 見つける / 灯した */
+        const modeButton = event.target.closest("[data-map-mode]");
+
+        if (modeButton) {
+            changeMapMode(modeButton.dataset.mapMode);
+            return;
+        }
+
+        /* GPS記録開始 */
+        if (event.target.closest("#start-location-record")) {
+            startRecording();
+            return;
+        }
+
+        /* GPS記録停止 */
+        if (event.target.closest("#stop-location-record")) {
+            stopRecording();
+            return;
+        }
+    });
+
+    /* =====================================================
+       検索・絞り込みイベント
+    ===================================================== */
+
+    const searchInput = $("#map-shop-search");
+
+    if (searchInput) {
+        searchInput.addEventListener("input", () => {
+            if (currentMode === "discover") {
+                displayShops();
+            }
+        });
+    }
+
+    const kindSelect = $("#map-shop-kind");
+
+    if (kindSelect) {
+        kindSelect.addEventListener("change", () => {
+            if (currentMode === "discover") {
+                displayShops();
+            }
+        });
+    }
+
+    document.querySelectorAll('input[name="shop-kind"]').forEach(input => {
+        input.addEventListener("change", () => {
+            if (currentMode === "discover") {
+                displayShops();
+            }
+        });
+    });
+
+    /* =====================================================
+       ページを離れたときGPSを停止
+    ===================================================== */
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.hidden && gpsWatchId !== null) {
+            stopRecording();
+        }
+    });
+
+    /* =====================================================
+       初期状態
+    ===================================================== */
+
+    updateGpsButtons();
+
+    updateLitStatus();
+
+    /* =====================================================
+       Google Mapsの読み込み状態確認
+    ===================================================== */
+
+    if (window.google && google.maps) {
+        initializeMap();
+    }
 
 })();

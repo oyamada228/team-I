@@ -840,3 +840,60 @@ img{display:block;max-width:100%}
   opacity: 0.85;
 }
 
+
+/* GPS記録コントロール */
+.gps-control {
+    margin: 12px;
+    padding: 15px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.gps-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.gps-status strong {
+    display: block;
+    font-size: 14px;
+}
+
+.gps-status p {
+    margin: 4px 0 0;
+    color: #777;
+    font-size: 12px;
+}
+
+.gps-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.gps-buttons button {
+    flex: 1;
+    padding: 12px 8px;
+    border: none;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#start-location-record {
+    background: #d6a93a;
+    color: #fff;
+}
+
+#stop-location-record {
+    background: #eee;
+    color: #555;
+}
+
+#stop-location-record:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
