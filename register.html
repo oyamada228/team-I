@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>新規登録画面</title>
+    <link rel="stylesheet" href="login.css">
+</head>
+<body>
+
+    <div class="login-container">
+
+        <img src="./tomori-logo.png" alt="ともり" class="login-logo">
+
+        <h2>新規登録</h2>
+
+        <form id="registerForm">
+
+            <!-- メールアドレス -->
+            <label for="email">メールアドレス</label>
+            <input type="email" id="email"
+                   placeholder="メールアドレスを入力" required>
+
+            <button type="button" id="sendCodeButton">
+                認証コードを送信
+            </button>
+
+            <!-- 認証コード -->
+            <label for="verificationCode">認証コード</label>
+            <input type="text" id="verificationCode"
+                   placeholder="6桁の認証コードを入力"
+                   maxlength="6" inputmode="numeric" required>
+
+            <button type="button" id="verifyCodeButton">
+                認証コードを確認
+            </button>
+
+            <p id="verificationMessage"></p>
+
+            <!-- アカウント名 -->
+            <label for="account">アカウント名</label>
+            <input type="text" id="account"
+                   placeholder="アカウント名を入力" required>
+
+            <!-- パスワード -->
+            <label for="password">パスワード</label>
+            <input type="password" id="password"
+                   placeholder="英数字8文字以上" required>
+
+            <!-- パスワード確認 -->
+            <label for="confirmPassword">パスワード（確認）</label>
+            <input type="password" id="confirmPassword"
+                   placeholder="もう一度入力" required>
+
+            <p id="errorMessage"></p>
+
+            <button type="submit">アカウント登録</button>
+
+        </form>
+
+        <p>
+            すでにアカウントをお持ちの方は
+            <a href="login.html">ログイン</a>
+        </p>
+
+    </div>
+
+    <script src="register.js"></script>
+</body>
+</html>
