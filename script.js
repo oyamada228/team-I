@@ -44,6 +44,21 @@ logs: [
   ],
 };
 
+// 保存済みのログがあれば読み込み、なければ初期データを使う
+const savedLogs = localStorage.getItem("gochitama_logs");
+if (savedLogs) {
+  try {
+    state.logs = JSON.parse(savedLogs);
+  } catch (e) {
+    console.error("ログの読み込みに失敗しました", e);
+  }
+}
+
+// ログをブラウザに保存する関数
+function saveLogs() {
+  localStorage.setItem("gochitama_logs", JSON.stringify(state.logs));
+}
+
 const TAGS = ["#クリームボックス", "#郡山ブラック", "#駅前ランチ", "#ごちそうさま"];
 
 const SOUL_FOOD = [
@@ -165,6 +180,7 @@ function submitPost() {
     comment: text,
     date: today,
   });
+  saveLogs();
   state.compose.text = "";
   $("#compose-text").value = "";
   closeSheets();
@@ -447,6 +463,9 @@ function renderMyPage() {
   $$("#stats b").forEach((b) => countUp(b, Number(b.textContent)));
 }
 
+/* =========================================================
+   ⑤ ログ
+   ========================================================= */
 function renderLog() {
   const list = $("#log-list");
   if (!list) return;
@@ -506,6 +525,7 @@ function submitReview() {
       comment: comment,
       date: new Date().toLocaleDateString("ja-JP"),
     });
+    saveLogs();
 
     // 入力内容をリセット
     state.review.rating = 0;
