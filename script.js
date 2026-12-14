@@ -90,7 +90,7 @@ const QUESTIONS = [
   }
 ];
 
-const API_BASE_URL = "http://192.168.5.187:5157/api";
+const API_BASE_URL = "http://192.168.4.34:5157/api";
 
 const COURSES = {
   "郡山らしさ": { title: "郡山の定番、いいとこ取りコース",   description: "発祥グルメと昔ながらの味を、無理なく楽しめる順番にしました。", spots: ["クリームボックス", "郡山ブラック", "地元喫茶でひと休み"] },
