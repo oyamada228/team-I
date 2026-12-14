@@ -767,109 +767,78 @@
 
 
     <!-- =====================================
-       ⑤ マイページ
-  ====================================== -->
-
+         ⑤ マイページ
+    ====================================== -->
     <section id="screen-mypage" class="screen">
-      <header class="top between"><h1>マイページ</h1><button class="more">•••</button></header>
-        <div class="pad">
-          <div class="profile"><span class="avatar xl">G</span><h2>郡山グルメさん</h2></div>
-          <div class="stats" id="stats"></div>
-
-          <!-- 共同開発者が作ったコレクション（グルメ図鑑） -->
-          <h3 class="grid-title">コレクション</h3>
-          <button class="encyclopedia-card" data-go="encyclopedia">
-            <span class="encyclopedia-icon">📖</span>
-            <span>
-              <strong>郡山グルメ図鑑</strong>
-              <small>郡山のご当地グルメを集めよう</small>
-            </span>
-            <span>›</span>
-          </button>
-
-          <!-- 共同開発者が作った訪問したお店 -->
-          <h3 class="grid-title">訪問したお店</h3>
-          <div id="my-visited-shops"></div>
-
-          <!-- ★ここにプルダウン（アコーディオン）形式のログを追加 -->
-          <details class="log-accordion">
-            <summary class="log-summary">
-              <span>これまでの足あと（ログ）</span>
-              <span class="log-arrow">▼</span>
-            </summary>
-            <div id="log-list" class="log-timeline"></div>
-          </details>
-
-          <h3 class="grid-title">投稿</h3>
-          <div class="grid" id="my-posts"></div>
-        </div>
-    </section>
-
-
-
-    <!-- =====================================
-       ⑥ グルメ図鑑
-  ====================================== -->
-
-    <section id="screen-zukan" class="screen">
-
       <header class="top between">
+        <h1>マイページ</h1>
+        <button class="more">•••</button>
+      </header>
+      <div class="pad">
+        <div class="profile">
+          <span class="avatar xl">G</span>
+          <h2>郡山グルメさん</h2>
+        </div>
+        <div class="stats" id="stats"></div>
 
-        <button class="chip-btn" data-go="mypage">
-          ← 戻る
+        <!-- コレクション（グルメ図鑑） -->
+        <h3 class="grid-title">コレクション</h3>
+        <button class="encyclopedia-card" data-go="zukan">
+          <span class="encyclopedia-icon">📖</span>
+          <span>
+            <strong>郡山グルメ図鑑</strong>
+            <small>郡山のご当地グルメを集めよう</small>
+          </span>
+          <span>›</span>
         </button>
 
-        <h2>
-          グルメ図鑑
-        </h2>
+        <!-- 訪問したお店 -->
+        <h3 class="grid-title">訪問したお店</h3>
+        <div id="my-visited-shops"></div>
 
+        <!-- プルダウン（アコーディオン）形式のログ -->
+        <details class="log-accordion">
+          <summary class="log-summary">
+            <span>これまでの足あと（ログ）</span>
+            <span class="log-arrow">▼</span>
+          </summary>
+          <div id="log-list" class="log-timeline"></div>
+        </details>
+
+        <h3 class="grid-title">投稿</h3>
+        <div class="grid" id="my-posts"></div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         ⑥ グルメ図鑑
+    ====================================== -->
+    <section id="screen-zukan" class="screen">
+      <header class="top between">
+        <button class="chip-btn" data-go="mypage">← 戻る</button>
+        <h2>グルメ図鑑</h2>
         <div></div>
-
       </header>
 
-
       <div class="pad">
-
         <div class="zukan-heading">
-
-          <p class="eyebrow">
-            KORIYAMA FOOD ENCYCLOPEDIA
-          </p>
-
-          <h1>
-            郡山の味を、<br>
-            集めよう。
-          </h1>
-
-          <p>
-            郡山のご当地グルメを見て、食べて、記録しよう。
-          </p>
-
+          <p class="eyebrow">KORIYAMA FOOD ENCYCLOPEDIA</p>
+          <h1>郡山の味を、<br>集めよう。</h1>
+          <p>郡山のご当地グルメを見て、食べて、記録しよう。</p>
         </div>
-
 
         <div class="encyclopedia-progress">
-
-          <strong>
-            あなたのグルメ図鑑
-          </strong>
-
-          <p>
-            食べたグルメを記録して、図鑑を完成させよう。
-          </p>
-
+          <strong>あなたのグルメ図鑑</strong>
+          <p>食べたグルメを記録して、図鑑を完成させよう。</p>
         </div>
 
-
         <div class="zukan-grid">
-
           <article class="zukan-item">
             <div class="zukan-image">🍞</div>
             <h3>クリームボックス</h3>
             <p>郡山のご当地パン</p>
             <span class="zukan-status">未獲得</span>
           </article>
-
 
           <article class="zukan-item">
             <div class="zukan-image">🍜</div>
@@ -878,14 +847,12 @@
             <span class="zukan-status">未獲得</span>
           </article>
 
-
           <article class="zukan-item">
             <div class="zukan-image">🥩</div>
             <h3>馬刺し</h3>
             <p>福島の郷土料理</p>
             <span class="zukan-status">未獲得</span>
           </article>
-
 
           <article class="zukan-item">
             <div class="zukan-image">🥬</div>
@@ -894,14 +861,12 @@
             <span class="zukan-status">未獲得</span>
           </article>
 
-
           <article class="zukan-item">
             <div class="zukan-image">🐟</div>
             <h3>鯉料理</h3>
             <p>郡山の伝統的な食文化</p>
             <span class="zukan-status">未獲得</span>
           </article>
-
 
           <article class="zukan-item">
             <div class="zukan-image">🦑</div>
@@ -910,7 +875,6 @@
             <span class="zukan-status">未獲得</span>
           </article>
 
-
           <article class="zukan-item">
             <div class="zukan-image">🐓</div>
             <h3>伊達鶏</h3>
@@ -918,18 +882,14 @@
             <span class="zukan-status">未獲得</span>
           </article>
 
-
           <article class="zukan-item">
             <div class="zukan-image">🐂</div>
             <h3>うねめ牛</h3>
             <p>郡山のブランド牛</p>
             <span class="zukan-status">未獲得</span>
           </article>
-
         </div>
-
       </div>
-
     </section>
 
 
