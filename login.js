@@ -1,3 +1,4 @@
+
 const loginForm = document.getElementById("loginForm");
 
 loginForm.addEventListener("submit", async function(event) {
@@ -10,7 +11,7 @@ loginForm.addEventListener("submit", async function(event) {
     errorMessage.textContent = "";
 
     try {
-        const response = await fetch("http://localhost:5157/api/Accounts/login", {
+        const response = await fetch("http://192.168.4.34:5157/api/Accounts/login", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
