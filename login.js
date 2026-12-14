@@ -1,43 +1,41 @@
 
-const loginForm = document.getElementById("loginForm");
+document.addEventListener("DOMContentLoaded", function () {
 
-loginForm.addEventListener("submit", async function(event) {
-    event.preventDefault();
+    const loginForm = document.getElementById("loginForm");
 
-    const account = document.getElementById("account").value;
-    const password = document.getElementById("password").value;
-    const errorMessage = document.getElementById("errorMessage");
+    if (!loginForm) {
+        console.error("ログインフォームが見つかりません");
+        return;
+    }
 
-    errorMessage.textContent = "";
+    loginForm.addEventListener("submit", function (event) {
+        event.preventDefault();
 
-    try {
-        const response = await fetch("http://192.168.4.34:5157/api/Accounts/login", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                account: account,
-                password: password
-            })
-        });
+        const account = document.getElementById("account").value.trim();
+        const password = document.getElementById("password").value;
+        const errorMessage = document.getElementById("errorMessage");
 
-        const result = await response.json();
+        errorMessage.textContent = "";
 
-        if (response.ok) {
+        // 仮ログイン
+        const TEST_ACCOUNT = "test";
+        const TEST_PASSWORD = "1234";
+
+        if (account === TEST_ACCOUNT && password === TEST_PASSWORD) {
+
             alert("ログイン成功！");
 
             sessionStorage.setItem("isLogin", "true");
             sessionStorage.setItem("loggedIn", "true");
 
             window.location.href = "index.html";
-        } else {
-            errorMessage.textContent =
-                result.message || "ログインに失敗しました";
-        }
 
-    } catch (error) {
-        errorMessage.textContent = "APIに接続できませんでした";
-        console.error(error);
-    }
+        } else {
+
+            errorMessage.textContent =
+                "アカウントまたはパスワードが違います";
+
+        }
+    });
+
 });
