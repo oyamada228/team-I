@@ -126,7 +126,7 @@ img{display:block;max-width:100%}
 /* タブバー */
 .tabbar{position:fixed;left:50%;bottom:0;z-index:40;transform:translateX(-50%);display:flex;justify-content:space-around;width:100%;max-width:430px;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:#ffffffed;backdrop-filter:blur(18px);border-top:1px solid #0000000f}
 /* 既存の .tabbar button を以下に上書き（min-widthを68px→52pxに変更） */
-.tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:52px;padding:8px 0;font-size:9px;font-weight:700;color:rgba(0,0,0,.35)}
+.tabbar button{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:68px;padding:8px 0;font-size:9px;font-weight:700;color:rgba(0,0,0,.35)}
 .tabbar button.active{color:#000}
 .tabbar button.active::before{content:"";position:absolute;top:0;width:20px;height:4px;border-radius:2px;background:var(--accent)}
 .tabbar svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
@@ -168,7 +168,7 @@ img{display:block;max-width:100%}
 }
 
 /* QRボタン(タブバー中央) */
-.tabbar button.qr{min-width:56px;margin-top:-26px;color:#000}
+.tabbar button.qr{min-width:68px;margin-top:-26px;color:#000}
 .qr-circle{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:var(--accent);box-shadow:0 8px 20px rgba(255,91,77,.35),0 0 0 4px #fff}
 .tabbar .qr-circle svg{width:26px;height:26px;stroke:#fff}
 
@@ -393,6 +393,52 @@ img{display:block;max-width:100%}
   gap: 12px;
   margin-top: 20px;
 }
+/* プルダウン（アコーディオン）の枠とヘッダー */
+.log-accordion {
+  margin-top: 24px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 1px 3px #0001, 0 0 0 1px #0000000b;
+  overflow: hidden;
+}
+
+.log-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 18px;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  list-style: none; /* デフォルトの三角アイコンを消す */
+  user-select: none;
+}
+
+/* Safari / Chrome 用のデフォルト三角アイコン非表示 */
+.log-summary::-webkit-details-marker {
+  display: none;
+}
+
+/* 右側の矢印アイコン */
+.log-arrow {
+  font-size: 11px;
+  color: var(--muted);
+  transition: transform 0.25s ease;
+}
+
+/* 開いたときに矢印を180度回転させる */
+.log-accordion[open] .log-arrow {
+  transform: rotate(180deg);
+}
+
+/* 開いたときの中身の余白調整 */
+.log-accordion .log-timeline {
+  margin-top: 0;
+  padding: 4px 14px 16px;
+  background: #f7f7f8;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+}
+
 .log-item {
   position: relative;
   padding: 16px;

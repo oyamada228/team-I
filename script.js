@@ -125,8 +125,10 @@ function showScreen(name) {
   $$(".screen").forEach((el) => el.classList.toggle("active", el.id === `screen-${name}`));
   $$("#tabbar button").forEach((b) => b.classList.toggle("active", b.dataset.go === name));
   window.scrollTo(0, 0);
-  if (name === "mypage") renderMyPage();
-  if (name === "log") renderLog(); // ← この1行を追加
+  if (name === "mypage") {
+    renderMyPage();
+    renderLog();
+  }
   // 地図画面を開いたときだけ地図を初期化（map.js 側で二重生成を防止）
   if (name === "map" && typeof window.initMainMap === "function") {
     window.initMainMap();
