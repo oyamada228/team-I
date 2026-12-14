@@ -1,46 +1,44 @@
 
 <?php
-// データベースに接続
+header("Content-Type: application/json; charset=UTF-8");
+
 require_once __DIR__ . '/db_connect.php';
 
-// 店舗情報を取得するSQL
+// 店舗情報を取得
 $sql = "SELECT id, name, kind, address
         FROM shop
         ORDER BY id";
 
-// SQLを実行
 $stmt = sqlsrv_query($conn, $sql);
 
 if ($stmt === false) {
-    die("店舗情報の取得に失敗しました。");
+    echo json_encode([
+        "success" => false,
+        "message" => "店舗情報の取得に失敗しました。"
+    ], JSON_UNESCAPED_UNICODE);
+
+    sqlsrv_close($conn);
+    exit;
 }
-?>
 
-<!DOCTYPE html>
-<html lang="ja">
-<head>
-    <meta charset="UTF-8">
-    <title>ともり 店舗一覧</title>
-</head>
-<body>
+// 店舗情報を配列に入れる
+$shops = [];
 
-<h1>ともり 店舗一覧</h1>
-
-<?php
-// 取得した店舗情報を1件ずつ表示
 while ($row = sqlsrv_fetch_array($stmt, SQLSRV_FETCH_ASSOC)) {
-    echo "<h2>" . htmlspecialchars($row['name'], ENT_QUOTES, 'UTF-8') . "</h2>";
-    echo "<p>種類：" . htmlspecialchars($row['kind'], ENT_QUOTES, 'UTF-8') . "</p>";
-    echo "<p>住所：" . htmlspecialchars($row['address'], ENT_QUOTES, 'UTF-8') . "</p>";
-    echo "<hr>";
+    $shops[] = [
+        "id" => $row["id"],
+        "name" => $row["name"],
+        "kind" => $row["kind"],
+        "address" => $row["address"]
+    ];
 }
 
-// SQLの結果を解放
-sqlsrv_free_stmt($stmt);
+// JSON形式で返す
+echo json_encode([
+    "success" => true,
+    "shops" => $shops
+], JSON_UNESCAPED_UNICODE);
 
-// データベース接続を終了
+sqlsrv_free_stmt($stmt);
 sqlsrv_close($conn);
 ?>
-
-</body>
-</html>

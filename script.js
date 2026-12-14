@@ -109,11 +109,43 @@ function showScreen(name) {
   $$("#tabbar button").forEach((b) => b.classList.toggle("active", b.dataset.go === name));
   window.scrollTo(0, 0);
   if (name === "mypage") renderMyPage();
+  if (name === "review") loadShops();
 
   // 地図画面を開いたときだけ地図を初期化（map.js 側で二重生成を防止）
   if (name === "map" && typeof window.initMainMap === "function") {
     window.initMainMap();
   }
+}
+
+// 店舗一覧を取得する
+async function loadShops() {
+    const select = $("#review-shop-select");
+
+    try {
+        const response = await fetch("/tomori/shop_list.php");
+        const data = await response.json();
+
+        if (!data.success) {
+            throw new Error("店舗一覧の取得に失敗しました");
+        }
+
+        // 最初の選択肢以外を削除
+        select.innerHTML = '<option value="">お店を選択してください</option>';
+
+        // 店舗を選択肢に追加
+        data.shops.forEach(shop => {
+            const option = document.createElement("option");
+
+            option.value = shop.id;
+            option.textContent = shop.name;
+
+            select.appendChild(option);
+        });
+
+    } catch (error) {
+        console.error(error);
+        alert("店舗一覧を取得できませんでした。");
+    }
 }
 
 /* ---------- シート開閉 ---------- */
