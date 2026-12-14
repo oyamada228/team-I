@@ -1041,6 +1041,206 @@ img{display:block;max-width:100%}
   font-size: 11px;
 }
 
+/* GPS記録コントロール */
+.gps-control {
+    margin: 12px;
+    padding: 15px;
+    background: #fff;
+    border-radius: 14px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.gps-status {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.gps-status strong {
+    display: block;
+    font-size: 14px;
+}
+
+.gps-status p {
+    margin: 4px 0 0;
+    color: #777;
+    font-size: 12px;
+}
+
+.gps-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.gps-buttons button {
+    flex: 1;
+    padding: 12px 8px;
+    border: none;
+    border-radius: 10px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+#start-location-record {
+    background: #d6a93a;
+    color: #fff;
+}
+
+#stop-location-record {
+    background: #eee;
+    color: #555;
+}
+
+#stop-location-record:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+
+/* ホーム画面 */
+.home-hero {
+  margin: 18px 16px;
+  padding: 32px 24px;
+  border-radius: 24px;
+  color: white;
+  background: linear-gradient(135deg, #263b32, #64785a);
+}
+
+.home-hero h1 {
+  font-size: 28px;
+  line-height: 1.6;
+  margin: 12px 0;
+}
+
+.home-hero p {
+  line-height: 1.8;
+}
+
+.home-hero .btn-accent {
+  margin-top: 18px;
+}
+
+.home-section {
+  margin: 28px 0;
+}
+
+.home-menu-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.home-menu-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 18px;
+  min-height: 135px;
+  text-align: left;
+  border: 1px solid #e8e5dc;
+  border-radius: 18px;
+  background: #fff;
+  color: inherit;
+  cursor: pointer;
+}
+
+.home-menu-card span {
+  font-size: 26px;
+}
+
+.home-menu-card strong {
+  font-size: 15px;
+}
+
+.home-menu-card small {
+  color: #777;
+  line-height: 1.5;
+}
+
+/* 図鑑 */
+.encyclopedia-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 18px;
+  border: 1px solid #e8e5dc;
+  border-radius: 18px;
+  background: white;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.encyclopedia-icon {
+  font-size: 30px;
+}
+
+.encyclopedia-card strong,
+.encyclopedia-card small {
+  display: block;
+}
+
+.encyclopedia-card small {
+  margin-top: 5px;
+  color: #777;
+}
+
+.encyclopedia-card > span:nth-child(2) {
+  flex: 1;
+}
+
+.encyclopedia-progress {
+  padding: 18px;
+  margin: 20px 0;
+  border-radius: 16px;
+  background: #f5f3eb;
+}
+
+.zukan-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.zukan-item {
+  padding: 12px;
+  border: 1px solid #e8e5dc;
+  border-radius: 16px;
+  background: white;
+}
+
+.zukan-image {
+  display: grid;
+  place-items: center;
+  min-height: 100px;
+  border-radius: 12px;
+  background: #f5f3eb;
+  font-size: 42px;
+}
+
+.zukan-item h3 {
+  font-size: 15px;
+  margin: 10px 0 5px;
+}
+
+.zukan-item p {
+  font-size: 12px;
+  color: #777;
+}
+
+.zukan-item span {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 9px;
+  border-radius: 20px;
+  background: #eeeae0;
+  font-size: 11px;
+}
+
 /* =========================================================
    マイページ内 プルダウンログ ＆ レイアウト崩れ・改行修正
    ========================================================= */
