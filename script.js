@@ -39,8 +39,6 @@ const state = {
     comment: ""
 },
 logs: [
-    { id: 101, type: "visit", shop: "大友パン店", rating: 5, comment: "QRチェックインで訪問。焼き立てのクリームボックスが最高でした。", date: "2026/12/05" },
-    { id: 102, type: "post",  shop: "郡山市中町", rating: 0, comment: "昔ながらの郡山ブラックであたたまりました。", date: "2026/12/01" },
   ],
 };
 
@@ -259,28 +257,11 @@ async function generateCourse() {
     // ① ブラウザから現在地を取得
     const currentPos = await getCurrentLocation();
 
-    // // ② 「登録店舗から選ぶ」場合は、外部APIから最新の店舗一覧を取得する
-    // let shops = [];
-    // if (source === "登録店舗から選ぶ") {
-    //   const shopsRes = await fetch(`${API_BASE_URL}/Shops`);
-    //   if (!shopsRes.ok) throw new Error(`Shops API: ${shopsRes.status}`);
-    //   const rawShops = await shopsRes.json();
-
-    //   // 配列そのものか、オブジェクト内のどのキーに配列が入っていても自動で見つける
-    //   if (Array.isArray(rawShops)) {
-    //     shops = rawShops;
-    //   } else if (rawShops && typeof rawShops === "object") {
-    //     const arrayValue = Object.values(rawShops).find((v) => Array.isArray(v));
-    //     if (arrayValue) shops = arrayValue;
-    //   }
-    //   console.log("取得した登録店舗数:", shops.length, "生データ:", rawShops);
-    // }
-
     // ② 「登録店舗から選ぶ」場合は、APIから取得（繋がらない場合はローカル仮データを使用）
     let shops = [];
     if (source === "登録店舗から選ぶ") {
       try {
-        // 3秒でタイムアウトさせて待ち時間を短くする
+        // 10秒でタイムアウトさせて待ち時間を短くする
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 10000);
 
