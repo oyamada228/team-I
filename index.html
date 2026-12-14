@@ -18,7 +18,6 @@
 
   <!-- フォント -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
-
   <link
     href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap"
     rel="stylesheet"
@@ -26,6 +25,253 @@
 
   <!-- CSS -->
   <link rel="stylesheet" href="style.css">
+
+  <!-- ホーム・図鑑用CSS -->
+  <style>
+    /* =========================
+       新ホーム画面
+    ========================= */
+
+    .home-hero {
+      position: relative;
+      overflow: hidden;
+      margin: 18px 16px;
+      padding: 32px 24px;
+      border-radius: 24px;
+      color: #fff;
+      background:
+        linear-gradient(135deg, rgba(27,48,39,.96), rgba(91,112,76,.90));
+    }
+
+    .home-hero::after {
+      content: "✦";
+      position: absolute;
+      right: 20px;
+      bottom: 5px;
+      font-size: 100px;
+      color: rgba(255,255,255,.10);
+    }
+
+    .home-hero .eyebrow {
+      color: #d7dfb1;
+      letter-spacing: 2px;
+      font-size: 11px;
+    }
+
+    .home-hero h1 {
+      position: relative;
+      z-index: 1;
+      font-size: 27px;
+      line-height: 1.65;
+      margin: 14px 0;
+      font-weight: 900;
+    }
+
+    .home-hero p {
+      position: relative;
+      z-index: 1;
+      font-size: 13px;
+      line-height: 1.8;
+      color: rgba(255,255,255,.85);
+    }
+
+    .home-hero .btn-accent {
+      position: relative;
+      z-index: 1;
+      margin-top: 18px;
+    }
+
+    .home-section {
+      margin: 30px 0;
+    }
+
+    .home-section h2 {
+      font-size: 20px;
+      margin: 8px 0;
+    }
+
+    .home-section > p {
+      color: #777;
+      font-size: 13px;
+    }
+
+    .home-menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 24px 0;
+    }
+
+    .home-menu-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 18px;
+      min-height: 140px;
+      text-align: left;
+      border: 1px solid #e8e5dc;
+      border-radius: 18px;
+      background: #fff;
+      color: inherit;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .home-menu-card:active {
+      transform: scale(.98);
+    }
+
+    .home-menu-icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: #f2f0e6;
+      font-size: 23px;
+    }
+
+    .home-menu-card strong {
+      font-size: 15px;
+    }
+
+    .home-menu-card small {
+      color: #777;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    /* =========================
+       マイページ・図鑑
+    ========================= */
+
+    .encyclopedia-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 18px;
+      border: 1px solid #e8e5dc;
+      border-radius: 18px;
+      background: #fff;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .encyclopedia-icon {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 15px;
+      background: #f2f0e6;
+      font-size: 27px;
+    }
+
+    .encyclopedia-card strong,
+    .encyclopedia-card small {
+      display: block;
+    }
+
+    .encyclopedia-card strong {
+      font-size: 15px;
+    }
+
+    .encyclopedia-card small {
+      margin-top: 5px;
+      color: #777;
+      font-size: 11px;
+    }
+
+    .encyclopedia-card .arrow {
+      margin-left: auto;
+      font-size: 24px;
+      color: #888;
+    }
+
+    .encyclopedia-progress {
+      padding: 18px;
+      margin: 20px 0;
+      border-radius: 16px;
+      background: #f5f3eb;
+    }
+
+    .encyclopedia-progress p {
+      margin: 7px 0 0;
+      color: #777;
+      font-size: 12px;
+    }
+
+    .zukan-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .zukan-item {
+      overflow: hidden;
+      padding: 12px;
+      border: 1px solid #e8e5dc;
+      border-radius: 16px;
+      background: #fff;
+    }
+
+    .zukan-image {
+      display: grid;
+      place-items: center;
+      min-height: 105px;
+      border-radius: 12px;
+      background: #f5f3eb;
+      font-size: 42px;
+    }
+
+    .zukan-item h3 {
+      font-size: 14px;
+      margin: 10px 0 5px;
+    }
+
+    .zukan-item p {
+      font-size: 11px;
+      color: #777;
+      margin: 0;
+    }
+
+    .zukan-status {
+      display: inline-block;
+      margin-top: 9px;
+      padding: 4px 9px;
+      border-radius: 20px;
+      background: #eeeae0;
+      color: #777;
+      font-size: 10px;
+    }
+
+    /* 図鑑画面の見出し */
+    .zukan-heading {
+      margin: 18px 0;
+    }
+
+    .zukan-heading h1 {
+      font-size: 25px;
+      line-height: 1.5;
+    }
+
+    /* スマホ対応 */
+    @media (max-width: 360px) {
+      .home-hero h1 {
+        font-size: 23px;
+      }
+
+      .home-menu-card {
+        padding: 13px;
+      }
+    }
+  </style>
 </head>
 
 <body>
@@ -76,55 +322,132 @@
     </header>
 
 
-    <!-- 投稿入力 -->
-    <div class="composer">
+    <!-- メインビジュアル -->
+    <div class="home-hero">
 
-      <span class="avatar me">G</span>
+      <p class="eyebrow">
+        KORIYAMA GOURMET GUIDE
+      </p>
 
-      <div class="composer-main">
+      <h1>
+        郡山のおいしいを、<br>
+        見つけに行こう。
+      </h1>
+
+      <p>
+        この街ならではの味と、<br>
+        出会う食べ歩きの旅へ。
+      </p>
+
+      <button
+        class="btn-accent"
+        data-go="map"
+      >
+        お店を探す →
+      </button>
+
+    </div>
+
+
+    <div class="pad">
+
+      <!-- ご当地グルメ -->
+      <div class="home-section">
+
+        <p class="eyebrow">
+          DISCOVER LOCAL FOOD
+        </p>
+
+        <h2>
+          郡山のご当地グルメ
+        </h2>
+
+        <p>
+          郡山ならではのおいしいものを楽しもう。
+        </p>
+
+        <div class="hscroll" id="soulfood"></div>
+
+      </div>
+
+
+      <!-- メインメニュー -->
+      <div class="home-menu-grid">
 
         <button
-          class="composer-input"
-          data-open="compose"
+          class="home-menu-card"
+          data-go="map"
+          type="button"
         >
-          郡山のおいしい、どうだった？
+          <span class="home-menu-icon">📍</span>
+          <strong>お店を探す</strong>
+          <small>地図から郡山のお店を見つけよう</small>
         </button>
 
-        <div class="composer-row">
 
-          <button
-            class="link-accent"
-            data-open="compose"
-          >
-            📷 写真を追加
-          </button>
+        <button
+          class="home-menu-card"
+          data-go="course"
+          type="button"
+        >
+          <span class="home-menu-icon">✦</span>
+          <strong>AIコース</strong>
+          <small>気分に合わせたコースを作ろう</small>
+        </button>
 
-          <button
-            class="pill"
-            data-open="compose"
-          >
-            投稿する
-          </button>
 
-        </div>
+        <button
+          class="home-menu-card"
+          data-go="map"
+          type="button"
+        >
+          <span class="home-menu-icon">✨</span>
+          <strong>灯した道</strong>
+          <small>歩いた道や訪問したお店を記録</small>
+        </button>
+
+
+        <button
+          class="home-menu-card"
+          data-go="mypage"
+          type="button"
+        >
+          <span class="home-menu-icon">📖</span>
+          <strong>グルメ図鑑</strong>
+          <small>マイページから図鑑をチェック</small>
+        </button>
 
       </div>
 
     </div>
 
 
-    <!-- 投稿タグ -->
-    <div class="tags" id="tags"></div>
+    <!-- 旧投稿機能との互換性用。画面には表示しない -->
+    <div hidden>
 
-    <!-- 投稿一覧 -->
-    <div id="feed"></div>
+      <div class="composer">
+        <button
+          class="composer-input"
+          data-open="compose"
+        >
+          郡山のおいしい、どうだった？
+        </button>
+      </div>
+
+      <div class="tags" id="tags"></div>
+
+      <div id="feed"></div>
+
+    </div>
 
   </section>
 
 
 
   <!-- =====================================
-       ② みつける
+       ② 旧みつける画面
+       下部メニューからは削除
+       既存JavaScriptとの互換性のため残す
   ====================================== -->
 
   <section id="screen-discover" class="screen">
@@ -155,7 +478,6 @@
 
     </header>
 
-
     <div class="pad">
 
       <p class="eyebrow">
@@ -167,8 +489,6 @@
         食べて歩こう。
       </h2>
 
-
-      <!-- おすすめコース -->
       <div class="hero" id="hero">
 
         <span class="badge">
@@ -197,8 +517,6 @@
 
       </div>
 
-
-      <!-- ソウルフード -->
       <div class="section-head">
 
         <h3>
@@ -211,14 +529,11 @@
 
       </div>
 
-      <div class="hscroll" id="soulfood"></div>
+      <div class="hscroll" id="soulfood-old"></div>
 
-
-      <!-- AIコース -->
       <div class="planner-card">
 
         <div>
-
           <p class="eyebrow lime">
             AI COURSE PLANNER
           </p>
@@ -227,7 +542,6 @@
             気分にぴったりの<br>
             コースをつくろう
           </h3>
-
         </div>
 
         <button
@@ -378,7 +692,6 @@
       id="map-filter-area"
     >
 
-      <!-- 店舗の種類 -->
       <div class="map-filter-item">
 
         <label for="map-shop-kind">
@@ -387,28 +700,16 @@
 
         <select id="map-shop-kind">
 
-          <option value="all">
-            すべて
-          </option>
-
-          <option value="shokuji">
-            食事処
-          </option>
-
-          <option value="izakaya">
-            居酒屋
-          </option>
-
-          <option value="hanbai">
-            販売店
-          </option>
+          <option value="all">すべて</option>
+          <option value="shokuji">食事処</option>
+          <option value="izakaya">居酒屋</option>
+          <option value="hanbai">販売店</option>
 
         </select>
 
       </div>
 
 
-      <!-- 料理の種類 -->
       <div class="map-filter-item">
 
         <label for="map-food-filter">
@@ -417,44 +718,20 @@
 
         <select id="map-food-filter">
 
-          <option value="all">
-            すべて
-          </option>
-
-          <option value="鯉">
-            鯉料理
-          </option>
-
-          <option value="馬刺し">
-            馬刺し
-          </option>
-
-          <option value="伊達鶏">
-            伊達鶏
-          </option>
-
-          <option value="うねめ牛">
-            うねめ牛
-          </option>
-
-          <option value="キャベツ餅">
-            キャベツ餅
-          </option>
-
-          <option value="いか人参">
-            いか人参
-          </option>
-
-          <option value="郷土料理">
-            郷土料理
-          </option>
+          <option value="all">すべて</option>
+          <option value="鯉">鯉料理</option>
+          <option value="馬刺し">馬刺し</option>
+          <option value="伊達鶏">伊達鶏</option>
+          <option value="うねめ牛">うねめ牛</option>
+          <option value="キャベツ餅">キャベツ餅</option>
+          <option value="いか人参">いか人参</option>
+          <option value="郷土料理">郷土料理</option>
 
         </select>
 
       </div>
 
 
-      <!-- キーワード検索 -->
       <div class="map-filter-item map-filter-search">
 
         <label for="map-shop-search">
@@ -481,7 +758,6 @@
       </div>
 
 
-      <!-- 検索結果件数 -->
       <p
         id="map-filter-result-count"
         class="map-filter-result-count"
@@ -490,7 +766,6 @@
       </p>
 
 
-      <!-- 条件リセット -->
       <button
         type="button"
         id="map-filter-reset"
@@ -625,14 +900,41 @@
       </div>
 
 
+      <!-- 利用状況 -->
       <div
         class="stats"
         id="stats"
       ></div>
 
 
+      <!-- グルメ図鑑への入口 -->
       <h3 class="grid-title">
-        投稿
+        コレクション
+      </h3>
+
+      <button
+        class="encyclopedia-card"
+        data-go="zukan"
+        type="button"
+      >
+
+        <span class="encyclopedia-icon">
+          📖
+        </span>
+
+        <span>
+          <strong>郡山グルメ図鑑</strong>
+          <small>郡山のご当地グルメを集めよう</small>
+        </span>
+
+        <span class="arrow">›</span>
+
+      </button>
+
+
+      <!-- 訪問したお店 -->
+      <h3 class="grid-title">
+        訪問したお店
       </h3>
 
       <div
@@ -647,7 +949,137 @@
 
 
   <!-- =====================================
-       ⑥ 店舗レビュー
+       ⑥ グルメ図鑑
+  ====================================== -->
+
+  <section id="screen-zukan" class="screen">
+
+    <header class="top between">
+
+      <button
+        class="chip-btn"
+        data-go="mypage"
+      >
+        ← 戻る
+      </button>
+
+      <h2>
+        グルメ図鑑
+      </h2>
+
+      <div></div>
+
+    </header>
+
+
+    <div class="pad">
+
+      <div class="zukan-heading">
+
+        <p class="eyebrow">
+          KORIYAMA FOOD ENCYCLOPEDIA
+        </p>
+
+        <h1>
+          郡山の味を、<br>
+          集めよう。
+        </h1>
+
+        <p>
+          郡山のご当地グルメを見て、食べて、記録しよう。
+        </p>
+
+      </div>
+
+
+      <div class="encyclopedia-progress">
+
+        <strong>
+          あなたのグルメ図鑑
+        </strong>
+
+        <p>
+          食べたグルメを記録して、図鑑を完成させよう。
+        </p>
+
+      </div>
+
+
+      <div class="zukan-grid">
+
+        <article class="zukan-item">
+          <div class="zukan-image">🍞</div>
+          <h3>クリームボックス</h3>
+          <p>郡山のご当地パン</p>
+          <span class="zukan-status">未獲得</span>
+        </article>
+
+
+        <article class="zukan-item">
+          <div class="zukan-image">🍜</div>
+          <h3>郡山ブラック</h3>
+          <p>郡山のご当地ラーメン</p>
+          <span class="zukan-status">未獲得</span>
+        </article>
+
+
+        <article class="zukan-item">
+          <div class="zukan-image">🥩</div>
+          <h3>馬刺し</h3>
+          <p>福島の郷土料理</p>
+          <span class="zukan-status">未獲得</span>
+        </article>
+
+
+        <article class="zukan-item">
+          <div class="zukan-image">🥬</div>
+          <h3>キャベツ餅</h3>
+          <p>郡山の郷土料理</p>
+          <span class="zukan-status">未獲得</span>
+        </article>
+
+
+        <article class="zukan-item">
+          <div class="zukan-image">🐟</div>
+          <h3>鯉料理</h3>
+          <p>郡山の伝統的な食文化</p>
+          <span class="zukan-status">未獲得</span>
+        </article>
+
+
+        <article class="zukan-item">
+          <div class="zukan-image">🦑</div>
+          <h3>いか人参</h3>
+          <p>福島の郷土料理</p>
+          <span class="zukan-status">未獲得</span>
+        </article>
+
+
+        <article class="zukan-item">
+          <div class="zukan-image">🐓</div>
+          <h3>伊達鶏</h3>
+          <p>福島のブランド鶏</p>
+          <span class="zukan-status">未獲得</span>
+        </article>
+
+
+        <article class="zukan-item">
+          <div class="zukan-image">🐂</div>
+          <h3>うねめ牛</h3>
+          <p>郡山のブランド牛</p>
+          <span class="zukan-status">未獲得</span>
+        </article>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+
+  <!-- =====================================
+       ⑦ 店舗レビュー
   ====================================== -->
 
   <section id="screen-review" class="screen">
@@ -727,6 +1159,7 @@
 
   <!-- =====================================
        下部タブ
+       ホーム・お店・読み取り・コース・マイページ
   ====================================== -->
 
   <nav
@@ -783,18 +1216,6 @@
     </button>
 
 
-    <button data-go="discover">
-
-      <svg viewBox="0 0 24 24">
-        <circle cx="11" cy="11" r="7"/>
-        <path d="m20 20-4-4"/>
-      </svg>
-
-      みつける
-
-    </button>
-
-
     <button data-go="course">
 
       <svg viewBox="0 0 24 24">
@@ -807,12 +1228,25 @@
 
     </button>
 
+
+    <button data-go="mypage">
+
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="8" r="4"/>
+        <path d="M4 21a8 8 0 0 1 16 0"/>
+      </svg>
+
+      マイページ
+
+    </button>
+
   </nav>
 
 
 
   <!-- =====================================
-       新しい投稿シート
+       旧投稿シート
+       既存script.jsとの互換性のため残す
   ====================================== -->
 
   <div
@@ -1011,11 +1445,11 @@
 
 
 <!-- Google Maps JavaScript API -->
-<!-- callbackはmap.jsで定義しているinitMapに合わせる -->
+<!-- YOUR_GOOGLE_MAPS_API_KEYを自分のAPIキーに置き換える -->
 <script
   async
   defer
-    src="https://maps.googleapis.com/maps/api/js?language=ja&key=AIzaSyAcQIIwRoV8wZMOAmH6nGPOpEw2fXiodzU&libraries=geometry,places&callback=initMap">
+  src="https://maps.googleapis.com/maps/api/js?language=ja&key=AIzaSyAcQIIwRoV8wZMOAmH6nGPOpEw2fXiodzU&libraries=geometry,places&callback=initMap">
 </script>
 
 </body>
