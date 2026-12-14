@@ -10,7 +10,7 @@ loginForm.addEventListener("submit", async function(event) {
     errorMessage.textContent = "";
 
     try {
-        const response = await fetch("https://localhost:7028/api/Accounts/login", {
+        const response = await fetch("http://localhost:5157/api/Accounts/login", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json"
