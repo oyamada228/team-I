@@ -32,9 +32,9 @@ const state = {
     { id: 3, user: "ふくしまローカル",     avatar: "ふ", place: "郡山市",     image: IMG.sweets,     caption: "まち歩きの途中で見つけた季節の甘いもの。ごちそうさまでした。", time: "昨日" },
   ],
   compose: { image: IMG.bread, text: "" },
-course: { time: "90分", mood: "さっぱり", move: "徒歩" }  ,
-stats:   { lamp: 0, courses: 0 },
-review: {
+  course: { time: "90分", mood: "さっぱり", move: "徒歩", count: "3店舗",source: "登録店舗から選ぶ" }, // ← count を追加,
+  stats:   { lamp: 0, courses: 0 },
+  review: {
     rating: 0,
     comment: ""
 },
@@ -96,9 +96,20 @@ const QUESTIONS = [
     key: "move",
     title: "移動方法は？",
     options: ["徒歩", "車", "自転車", "電車"]
+  },
+  {
+    key: "count",
+    title: "何店舗まわる？",
+    options: ["1店舗", "2店舗", "3店舗"]
+  },
+  {
+    key: "source",
+    title: "お店の探し方は？",
+    options: ["登録店舗から選ぶ", "周辺全体から探す"] // ← ここを追加！
   }
 ];
 
+const API_BASE_URL = "http://192.168.4.34:5157/api";
 
 const COURSES = {
   "郡山らしさ": { title: "郡山の定番、いいとこ取りコース",   description: "発祥グルメと昔ながらの味を、無理なく楽しめる順番にしました。", spots: ["クリームボックス", "郡山ブラック", "地元喫茶でひと休み"] },
@@ -242,67 +253,189 @@ async function generateCourse() {
   $("#loading").hidden = false;
 
   try {
-    const { time, mood, move } = state.course;
+    console.log("★現在の state.course の中身:", state.course); // ← この1行を一番上に追加
+    const { time, mood, move, count, source } = state.course;
 
     // ① ブラウザから現在地を取得
     const currentPos = await getCurrentLocation();
 
-    // ② サーバー（Groq）から「タイトル・説明・検索キーワード3つ」を取得
+    // // ② 「登録店舗から選ぶ」場合は、外部APIから最新の店舗一覧を取得する
+    // let shops = [];
+    // if (source === "登録店舗から選ぶ") {
+    //   const shopsRes = await fetch(`${API_BASE_URL}/Shops`);
+    //   if (!shopsRes.ok) throw new Error(`Shops API: ${shopsRes.status}`);
+    //   const rawShops = await shopsRes.json();
+
+    //   // 配列そのものか、オブジェクト内のどのキーに配列が入っていても自動で見つける
+    //   if (Array.isArray(rawShops)) {
+    //     shops = rawShops;
+    //   } else if (rawShops && typeof rawShops === "object") {
+    //     const arrayValue = Object.values(rawShops).find((v) => Array.isArray(v));
+    //     if (arrayValue) shops = arrayValue;
+    //   }
+    //   console.log("取得した登録店舗数:", shops.length, "生データ:", rawShops);
+    // }
+
+    // ② 「登録店舗から選ぶ」場合は、APIから取得（繋がらない場合はローカル仮データを使用）
+    let shops = [];
+    if (source === "登録店舗から選ぶ") {
+      try {
+        // 3秒でタイムアウトさせて待ち時間を短くする
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 10000);
+
+        const shopsRes = await fetch(`${API_BASE_URL}/Shops`, {
+          signal: controller.signal
+        });
+        clearTimeout(timeoutId);
+
+        if (!shopsRes.ok) throw new Error(`Shops API: ${shopsRes.status}`);
+        const rawShops = await shopsRes.json();
+
+        if (Array.isArray(rawShops)) {
+          shops = rawShops;
+        } else if (rawShops && typeof rawShops === "object") {
+          const arrayValue = Object.values(rawShops).find((v) => Array.isArray(v));
+          if (arrayValue) shops = arrayValue;
+        }
+        console.log("本番APIから店舗取得成功:", shops.length);
+      } catch (apiErr) {
+        console.warn("本番Shops APIに接続できないため、ローカル仮データを使用します:", apiErr.message);
+
+        // ★動作確認用のローカル仮データ（APIと同じデータ構造）
+        shops = [
+          {
+            id: 1,
+            areaId: 1,
+            name: "郡山駅前カフェ テスト1号店",
+            address: "福島県郡山市駅前2-11-1",
+            kind: "cafe",
+            lat: 37.3985,
+            lng: 140.3880,
+            comment: "自家焙煎コーヒーと季節のフルーツタルトが人気",
+            foods: ["フルーツタルト", "アイスコーヒー", "プリン"]
+          },
+          {
+            id: 2,
+            areaId: 1,
+            name: "中町ベーカリー テスト2号店",
+            address: "福島県郡山市中町10-5",
+            kind: "bakery",
+            lat: 37.3968,
+            lng: 140.3845,
+            comment: "名物クリームボックスと焼きたてパンの店",
+            foods: ["クリームボックス", "カレーパン", "メロンパン"]
+          },
+          {
+            id: 3,
+            areaId: 1,
+            name: "開成山公園そばの甘味処 テスト3号店",
+            address: "福島県郡山市開成1-5-12",
+            kind: "sweets",
+            lat: 37.3992,
+            lng: 140.3650,
+            comment: "公園散歩の休憩にぴったりな冷たい抹茶パフェ",
+            foods: ["抹茶パフェ", "かき氷", "冷やしぜんざい"]
+          },
+          {
+            id: 4,
+            areaId: 1,
+            name: "駅前ラーメン横丁 テスト4号店",
+            address: "福島県郡山市大町1-3-8",
+            kind: "shokuji",
+            lat: 37.4002,
+            lng: 140.3868,
+            comment: "濃厚な郡山ブラックラーメンと餃子が名物",
+            foods: ["郡山ブラックラーメン", "焼き餃子", "チャーハン"]
+          },
+          {
+            id: 5,
+            areaId: 1,
+            name: "うすい通り軽食スタンド テスト5号店",
+            address: "福島県郡山市中町13-1",
+            kind: "snack",
+            lat: 37.3955,
+            lng: 140.3832,
+            comment: "食べ歩きに最適な一口コロッケとレモネード",
+            foods: ["手作りコロッケ", "自家製レモネード", "ソフトクリーム"]
+          }
+        ];
+      }
+    }
+
+    // ③ サーバーへ条件・現在地・取得した店舗一覧を確実に送信
     const response = await fetch("/api/course", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ time, mood, move }),
+      body: JSON.stringify({
+        time,
+        mood,
+        move,
+        count,
+        source,
+        lat: currentPos.lat,
+        lng: currentPos.lng,
+        shops: shops, // ★ここが確実に渡っているか確認！
+      }),
     });
 
     if (!response.ok) throw new Error("サーバーエラー");
     const plan = await response.json();
 
-    // ③ ブラウザ側の Google Maps Places API で実在店舗を検索
-    const { Place } = await google.maps.importLibrary("places");
+    let spots = [];
 
-    const radiusMap = {
-      "徒歩": 1000,
-      "自転車": 3000,
-      "車": 8000,
-      "電車": 5000,
-    };
-    const radius = radiusMap[move] || 1500;
+    // ④ モードによって店舗リストの確定方法を分岐
+    if (plan.spots && plan.spots.length > 0) {
+      // 【登録店舗モード】サーバーが選んだ店舗データをそのまま使用
+      spots = plan.spots;
+    } else if (plan.queries && plan.queries.length > 0) {
+      // 【周辺検索モード】ブラウザ側の Google Maps Places API で実在店舗を検索
+      const { Place } = await google.maps.importLibrary("places");
 
-    const spots = [];
-    let searchCenter = { lat: currentPos.lat, lng: currentPos.lng };
-    const usedPlaceIds = new Set();
+      const radiusMap = {
+        "徒歩": 1000,
+        "自転車": 3000,
+        "車": 8000,
+        "電車": 5000,
+      };
+      const radius = radiusMap[move] || 1500;
 
-    for (const query of plan.queries) {
-      const { places } = await Place.searchByText({
-        textQuery: query,
-        fields: ["id", "displayName", "location", "formattedAddress"],
-        locationBias: {
-          center: searchCenter,
-          radius: radius,
-        },
-        language: "ja",
-        maxResultCount: 5,
-      });
+      let searchCenter = { lat: currentPos.lat, lng: currentPos.lng };
+      const usedPlaceIds = new Set();
 
-      const found = places?.find((p) => !usedPlaceIds.has(p.id));
-      if (found && found.location) {
-        usedPlaceIds.add(found.id);
-        const spotLat = found.location.lat();
-        const spotLng = found.location.lng();
-        spots.push({
-          name: found.displayName,
-          access: (found.formattedAddress || "").replace(/^日本、〒\d{3}-\d{4}\s*/, ""),
-          lat: spotLat,
-          lng: spotLng,
+      for (const query of plan.queries) {
+        const { places } = await Place.searchByText({
+          textQuery: query,
+          fields: ["id", "displayName", "location", "formattedAddress"],
+          locationBias: {
+            center: searchCenter,
+            radius: radius,
+          },
+          language: "ja",
+          maxResultCount: 5,
         });
-        // 次のスポットは「今見つけたお店の近く」から探す
-        searchCenter = { lat: spotLat, lng: spotLng };
+
+        const found = places?.find((p) => !usedPlaceIds.has(p.id));
+        if (found && found.location) {
+          usedPlaceIds.add(found.id);
+          const spotLat = found.location.lat();
+          const spotLng = found.location.lng();
+          spots.push({
+            name: found.displayName,
+            access: (found.formattedAddress || "").replace(/^日本、〒\d{3}-\d{4}\s*/, ""),
+            lat: spotLat,
+            lng: spotLng,
+          });
+          searchCenter = { lat: spotLat, lng: spotLng };
+        }
       }
     }
 
     if (spots.length === 0) {
-      throw new Error("周辺に該当するスポットが見つかりませんでした");
+      throw new Error("条件に合うスポットが見つかりませんでした");
     }
+
+    // ⑤ 以降はHTML組み立て・地図描画・ルート取得（既存コードのまま）
 
     // ④ HTMLの組み立て
     $("#result").innerHTML = `
