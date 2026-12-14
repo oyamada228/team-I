@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TomoriAPI")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+91e5e3a9aaee4dc78884aeb67e6c0d6ac5ed4904")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6473121736f5659d6a2f597cdd3982fd105cb81b")]
 [assembly: System.Reflection.AssemblyProductAttribute("TomoriAPI")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TomoriAPI")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

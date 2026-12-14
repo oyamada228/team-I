@@ -1,6 +1,13 @@
+
+
 node_modules/
 .env
 .DS_Store
 desktop.ini
+
 db_connect.php
 db_test.php
+
+**/.vs/
+**/bin/
+**/obj/

@@ -1,42 +1,41 @@
-const loginForm = document.getElementById("loginForm");
 
-loginForm.addEventListener("submit", async function(event) {
-    event.preventDefault();
+document.addEventListener("DOMContentLoaded", function () {
 
-    const account = document.getElementById("account").value;
-    const password = document.getElementById("password").value;
-    const errorMessage = document.getElementById("errorMessage");
+    const loginForm = document.getElementById("loginForm");
 
-    errorMessage.textContent = "";
+    if (!loginForm) {
+        console.error("ログインフォームが見つかりません");
+        return;
+    }
 
-    try {
-        const response = await fetch("https://localhost:7028/api/Accounts/login", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                account: account,
-                password: password
-            })
-        });
+    loginForm.addEventListener("submit", function (event) {
+        event.preventDefault();
 
-        const result = await response.json();
+        const account = document.getElementById("account").value.trim();
+        const password = document.getElementById("password").value;
+        const errorMessage = document.getElementById("errorMessage");
 
-        if (response.ok) {
+        errorMessage.textContent = "";
+
+        // 仮ログイン
+        const TEST_ACCOUNT = "test";
+        const TEST_PASSWORD = "1234";
+
+        if (account === TEST_ACCOUNT && password === TEST_PASSWORD) {
+
             alert("ログイン成功！");
 
             sessionStorage.setItem("isLogin", "true");
             sessionStorage.setItem("loggedIn", "true");
 
             window.location.href = "index.html";
-        } else {
-            errorMessage.textContent =
-                result.message || "ログインに失敗しました";
-        }
 
-    } catch (error) {
-        errorMessage.textContent = "APIに接続できませんでした";
-        console.error(error);
-    }
+        } else {
+
+            errorMessage.textContent =
+                "アカウントまたはパスワードが違います";
+
+        }
+    });
+
 });

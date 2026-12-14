@@ -21,7 +21,7 @@
     // 基本設定
     // =========================================
 
-    const API_BASE_URL = "http://localhost:5157/api";
+   const API_BASE_URL = "http://192.168.4.34:5157/api";
 
     const DEFAULT_CENTER = {
         lat: 37.3980,
