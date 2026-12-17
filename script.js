@@ -10,12 +10,6 @@ if (sessionStorage.getItem("isLogin") !== "true") {
     window.location.href = "login.html";
 }
 
-   // ログイン状態を確認
-if (sessionStorage.getItem("isLogin") !== "true") {
-
-    // ログインしていなければログイン画面へ
-    window.location.href = "login.html";
-}
 
 /* ---------- データ ---------- */
 const IMG = {
@@ -665,46 +659,15 @@ async (decodedText) => {
     qrProcessing = true;
 
     try {
-        // QRコードから店舗専用トークンを取得
-        const url = new URL(decodedText);
-        const token = url.searchParams.get("token");
-
-        if (!token) {
-            $("#scan-msg").textContent = "QRコードが正しくありません。";
-            return;
-        }
-
-        // スキャナーを停止
+        // QRコードを読み取ったらスキャナーを停止
         await closeScanner();
 
-        // PHPから店舗情報を取得
-        const response = await fetch(
-            "shop_lookup.php?token=" + encodeURIComponent(token)
-        );
-
-        if (!response.ok) {
-            throw new Error("店舗情報を取得できませんでした");
-        }
-
-        const shop = await response.json();
-
-        if (!shop.success) {
-            alert("登録されていない店舗です。");
-            return;
-        }
-
-        // 店舗情報を保存
-        window.currentReviewShopId = shop.shop_id;
-
-        // レビュー画面に店舗名を表示
-        $("#review-shop-name").textContent = shop.shop_name;
-
-        // レビュー画面へ移動
+        // 共通レビュー画面へ移動
         showScreen("review");
 
     } catch (err) {
         console.error(err);
-        alert("店舗情報の取得に失敗しました。");
+        alert("レビュー画面への移動に失敗しました。");
     } finally {
         qrProcessing = false;
     }
@@ -838,4 +801,11 @@ if ("BarcodeDetector" in window) {
     console.log("QRコード読み取りに対応しています");
 } else {
     console.log("QRコード読み取りに対応していません");
+}
+
+// URLにscreen=reviewが指定されていたらレビュー画面を開く
+const params = new URLSearchParams(window.location.search);
+
+if (params.get("screen") === "review") {
+    showScreen("review");
 }
