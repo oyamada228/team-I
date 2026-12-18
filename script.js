@@ -132,36 +132,53 @@ function showScreen(name) {
 }
 
 
-// 店舗一覧を取得する
+// 店舗一覧を取得する（取得できない場合はテスト用店舗を入れる）
 async function loadShops() {
     const select = $("#review-shop-select");
+    if (!select) return;
+
+    // テスト用の仮店舗リスト
+    const dummyShops = [
+        { id: "test-1", name: "大友パン店（テスト）" },
+        { id: "test-2", name: "ベーカリーロミオ（テスト）" },
+        { id: "test-3", name: "郡山ブラック 駅前店（テスト）" },
+        { id: "test-4", name: "開成山カフェ（テスト）" }
+    ];
 
     try {
         const response = await fetch("/tomori/shop_list.php");
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const data = await response.json();
 
-        if (!data.success) {
+        if (!data.success || !Array.isArray(data.shops)) {
             throw new Error("店舗一覧の取得に失敗しました");
         }
 
         // 最初の選択肢以外を削除
         select.innerHTML = '<option value="">お店を選択してください</option>';
 
-        // 店舗を選択肢に追加
+        // 本番の店舗を選択肢に追加
         data.shops.forEach(shop => {
             const option = document.createElement("option");
-
             option.value = shop.id;
             option.textContent = shop.name;
-
             select.appendChild(option);
         });
 
     } catch (error) {
-        console.error(error);
-        alert("店舗一覧を取得できませんでした。");
+        console.warn("本番店舗一覧を取得できないため、テスト店名を表示します:", error);
+
+        // エラー時はアラートを出さずにテスト店舗をプルダウンに入れる
+        select.innerHTML = '<option value="">お店を選択してください</option>';
+        dummyShops.forEach(shop => {
+            const option = document.createElement("option");
+            option.value = shop.id;
+            option.textContent = shop.name;
+            select.appendChild(option);
+        });
     }
 }
+
 
 /* ---------- シート開閉 ---------- */
 function openSheet(name) {
