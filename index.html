@@ -1,9 +1,13 @@
+
 <!doctype html>
 <html lang="ja">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+
   <title>ともり — 郡山グルメアプリ</title>
+
   <link rel="icon" type="image/png" href="./tomori-logo.png">
 
   <!-- ログイン確認 -->
@@ -13,330 +17,1131 @@
     }
   </script>
 
+  <!-- フォント -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap"
+    rel="stylesheet">
+
+  <!-- CSS -->
   <link rel="stylesheet" href="style.css">
+
+  <!-- ホーム・図鑑用CSS -->
+  <style>
+    /* =========================
+       新ホーム画面
+    ========================= */
+
+    .home-hero {
+      position: relative;
+      overflow: hidden;
+      margin: 18px 16px;
+      padding: 32px 24px;
+      border-radius: 24px;
+      color: #fff;
+      background:
+        linear-gradient(135deg, rgba(27, 48, 39, .96), rgba(91, 112, 76, .90));
+    }
+
+    .home-hero::after {
+      content: "✦";
+      position: absolute;
+      right: 20px;
+      bottom: 5px;
+      font-size: 100px;
+      color: rgba(255, 255, 255, .10);
+    }
+
+    .home-hero .eyebrow {
+      color: #d7dfb1;
+      letter-spacing: 2px;
+      font-size: 11px;
+    }
+
+    .home-hero h1 {
+      position: relative;
+      z-index: 1;
+      font-size: 27px;
+      line-height: 1.65;
+      margin: 14px 0;
+      font-weight: 900;
+    }
+
+    .home-hero p {
+      position: relative;
+      z-index: 1;
+      font-size: 13px;
+      line-height: 1.8;
+      color: rgba(255, 255, 255, .85);
+    }
+
+    .home-hero .btn-accent {
+      position: relative;
+      z-index: 1;
+      margin-top: 18px;
+    }
+
+    .home-section {
+      margin: 30px 0;
+    }
+
+    .home-section h2 {
+      font-size: 20px;
+      margin: 8px 0;
+    }
+
+    .home-section>p {
+      color: #777;
+      font-size: 13px;
+    }
+
+    .home-menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 24px 0;
+    }
+
+    .home-menu-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 18px;
+      min-height: 140px;
+      text-align: left;
+      border: 1px solid #e8e5dc;
+      border-radius: 18px;
+      background: #fff;
+      color: inherit;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .home-menu-card:active {
+      transform: scale(.98);
+    }
+
+    .home-menu-icon {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: #f2f0e6;
+      font-size: 23px;
+    }
+
+    .home-menu-card strong {
+      font-size: 15px;
+    }
+
+    .home-menu-card small {
+      color: #777;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    /* =========================
+       マイページ・図鑑
+    ========================= */
+
+    .encyclopedia-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      padding: 18px;
+      border: 1px solid #e8e5dc;
+      border-radius: 18px;
+      background: #fff;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .encyclopedia-icon {
+      display: grid;
+      place-items: center;
+      width: 48px;
+      height: 48px;
+      flex-shrink: 0;
+      border-radius: 15px;
+      background: #f2f0e6;
+      font-size: 27px;
+    }
+
+    .encyclopedia-card strong,
+    .encyclopedia-card small {
+      display: block;
+    }
+
+    .encyclopedia-card strong {
+      font-size: 15px;
+    }
+
+    .encyclopedia-card small {
+      margin-top: 5px;
+      color: #777;
+      font-size: 11px;
+    }
+
+    .encyclopedia-card .arrow {
+      margin-left: auto;
+      font-size: 24px;
+      color: #888;
+    }
+
+    .encyclopedia-progress {
+      padding: 18px;
+      margin: 20px 0;
+      border-radius: 16px;
+      background: #f5f3eb;
+    }
+
+    .encyclopedia-progress p {
+      margin: 7px 0 0;
+      color: #777;
+      font-size: 12px;
+    }
+
+    .zukan-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .zukan-item {
+      overflow: hidden;
+      padding: 12px;
+      border: 1px solid #e8e5dc;
+      border-radius: 16px;
+      background: #fff;
+    }
+
+    .zukan-image {
+      display: grid;
+      place-items: center;
+      min-height: 105px;
+      border-radius: 12px;
+      background: #f5f3eb;
+      font-size: 42px;
+    }
+
+    .zukan-item h3 {
+      font-size: 14px;
+      margin: 10px 0 5px;
+    }
+
+    .zukan-item p {
+      font-size: 11px;
+      color: #777;
+      margin: 0;
+    }
+
+    .zukan-status {
+      display: inline-block;
+      margin-top: 9px;
+      padding: 4px 9px;
+      border-radius: 20px;
+      background: #eeeae0;
+      color: #777;
+      font-size: 10px;
+    }
+
+    /* 図鑑画面の見出し */
+    .zukan-heading {
+      margin: 18px 0;
+    }
+
+    .zukan-heading h1 {
+      font-size: 25px;
+      line-height: 1.5;
+    }
+
+    /* スマホ対応 */
+    @media (max-width: 360px) {
+      .home-hero h1 {
+        font-size: 23px;
+      }
+
+      .home-menu-card {
+        padding: 13px;
+      }
+    }
+  </style>
 </head>
 
 <body>
-<div class="app">
 
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <symbol id="icon-gear" viewBox="0 0 24 24">
-      <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
-      <circle cx="12" cy="12" r="3"/>
-    </symbol>
-  </svg>
+  <div class="app">
 
-  <!-- ① ホーム -->
-  <section id="screen-home" class="screen active">
-    <header class="top between">
-      <img src="./tomori-logo.png" alt="ともり" class="header-logo">
-      <div class="header-buttons">
-        <button id="logoutButton">ログアウト</button>
-        <button class="gear" data-go="mypage" aria-label="マイページ">
-          <svg viewBox="0 0 24 24"><use href="#icon-gear"/></svg>
-        </button>
-      </div>
-    </header>
+    <!-- アイコン -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="icon-gear" viewBox="0 0 24 24">
+        <path
+          d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
+        <circle cx="12" cy="12" r="3" />
+      </symbol>
+    </svg>
 
-    <div class="composer">
-      <span class="avatar me">G</span>
-      <div class="composer-main">
-        <button class="composer-input" data-open="compose">郡山のおいしい、どうだった？</button>
-        <div class="composer-row">
-          <button class="link-accent" data-open="compose">📷 写真を追加</button>
-          <button class="pill" data-open="compose">投稿する</button>
+
+    <!-- =====================================
+       ① ホーム
+  ====================================== -->
+
+    <section id="screen-home" class="screen active">
+
+      <header class="top between">
+
+        <img src="./tomori-logo.png" alt="ともり" class="header-logo">
+
+        <div class="header-buttons">
+
+          <button id="logoutButton">
+            ログアウト
+          </button>
+
+          <button class="gear" data-go="mypage" aria-label="マイページ">
+            <svg viewBox="0 0 24 24">
+              <use href="#icon-gear" />
+            </svg>
+          </button>
+
         </div>
-      </div>
-    </div>
 
-    <div class="tags" id="tags"></div>
-    <div id="feed"></div>
-  </section>
+      </header>
 
-  <!-- ② みつける -->
-  <section id="screen-discover" class="screen">
-    <header class="top between">
-      <button class="chip-btn">📍 郡山市 ▼</button>
-      <div class="top-actions">
-        <button class="chip-btn round" aria-label="検索">🔍</button>
-        <button class="gear" data-go="mypage" aria-label="マイページ">
-          <svg viewBox="0 0 24 24"><use href="#icon-gear"/></svg>
+
+      <!-- メインビジュアル -->
+      <div class="home-hero">
+
+        <p class="eyebrow">
+          KORIYAMA GOURMET GUIDE
+        </p>
+
+        <h1>
+          郡山のおいしいを、<br>
+          見つけに行こう。
+        </h1>
+
+        <p>
+          この街ならではの味と、<br>
+          出会う食べ歩きの旅へ。
+        </p>
+
+        <button class="btn-accent" data-go="map">
+          お店を探す →
         </button>
+
       </div>
-    </header>
 
-    <div class="pad">
-      <p class="eyebrow">近くのおいしいを発見</p>
-      <h2 class="display">郡山を、<br>食べて歩こう。</h2>
 
-      <div class="hero" id="hero">
-        <span class="badge">郡山発祥</span>
-        <div class="hero-text">
-          <h3>ふわあま。<br>クリームボックスさんぽ</h3>
-          <p>🚶 約35分 · 3スポット</p>
-          <button class="btn-white" data-open="detail">
-            コースを見る <span>→</span>
+      <div class="pad">
+
+        <!-- ご当地グルメ -->
+        <div class="home-section">
+
+          <p class="eyebrow">
+            DISCOVER LOCAL FOOD
+          </p>
+
+          <h2>
+            郡山のご当地グルメ
+          </h2>
+
+          <p>
+            郡山ならではのおいしいものを楽しもう。
+          </p>
+
+          <div class="hscroll" id="soulfood"></div>
+
+        </div>
+
+
+        <!-- メインメニュー -->
+        <div class="home-menu-grid">
+
+          <button class="home-menu-card" data-go="map" type="button">
+            <span class="home-menu-icon">📍</span>
+            <strong>お店を探す</strong>
+            <small>地図から郡山のお店を見つけよう</small>
+          </button>
+
+
+          <button class="home-menu-card" data-go="course" type="button">
+            <span class="home-menu-icon">✦</span>
+            <strong>AIコース</strong>
+            <small>気分に合わせたコースを作ろう</small>
+          </button>
+
+
+          <button class="home-menu-card" data-go="map" type="button">
+            <span class="home-menu-icon">✨</span>
+            <strong>灯した道</strong>
+            <small>歩いた道や訪問したお店を記録</small>
+          </button>
+
+
+          <button class="home-menu-card" data-go="mypage" type="button">
+            <span class="home-menu-icon">📖</span>
+            <strong>グルメ図鑑</strong>
+            <small>マイページから図鑑をチェック</small>
+          </button>
+
+        </div>
+
+      </div>
+
+
+      <!-- 旧投稿機能との互換性用。画面には表示しない -->
+      <div hidden>
+
+        <div class="composer">
+          <button class="composer-input" data-open="compose">
+            郡山のおいしい、どうだった？
           </button>
         </div>
+
+        <div class="tags" id="tags"></div>
+
+        <div id="feed"></div>
+
       </div>
 
-      <div class="section-head">
-        <h3>郡山のソウルフード</h3>
-        <button class="muted">すべて見る</button>
-      </div>
 
-      <div class="hscroll" id="soulfood"></div>
-
-      <div class="planner-card">
-        <div>
-          <p class="eyebrow lime">AI COURSE PLANNER</p>
-          <h3>気分にぴったりの<br>コースをつくろう</h3>
-        </div>
-        <button class="spark" data-go="course" aria-label="コースをつくる">✦</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ③ AIコース -->
-  <section id="screen-course" class="screen">
-    <header class="course-head">
-      <button class="gear" data-go="mypage" aria-label="マイページ">
-        <svg viewBox="0 0 24 24"><use href="#icon-gear"/></svg>
-      </button>
-      <span class="spark-box">✦</span>
-      <p class="eyebrow lime">AI COURSE PLANNER</p>
-      <h1>今の気分から、<br>郡山コースをつくる。</h1>
-      <p class="sub">3つの質問に答えると、あなた向けの食べ歩きコースを提案します。</p>
-    </header>
-
-    <div class="course-body">
-      <div id="questions"></div>
-      <button class="btn-accent" id="generate">✦ AIにコースを提案してもらう</button>
-      <div class="shimmer-card" id="loading" hidden>
-        <div class="shimmer w66"></div>
-        <div class="shimmer w100"></div>
-        <div class="shimmer w80"></div>
-      </div>
-      <article class="result" id="result" hidden></article>
-      <p class="disclaimer">デモ版の提案です。営業時間や定休日は各店舗の最新情報をご確認ください。</p>
-    </div>
-  </section>
-
-  <!-- ④ 店舗を探す（Google Mapsは外部で開く） -->
-  <section id="screen-map" class="screen">
-    <header class="top between">
-      <h2>郡山のお店を探す</h2>
-      <button class="gear" data-go="mypage" aria-label="マイページ">
-        <svg viewBox="0 0 24 24"><use href="#icon-gear"/></svg>
-      </button>
-    </header>
-
-    <div class="map-mode-buttons">
-      <button class="active" type="button" data-map-mode="discover">🔍 お店を見つける</button>
-      <button type="button" data-map-mode="lit">✨ 訪問したお店</button>
-    </div>
-
-    <div class="map-filter-area" id="map-filter-area">
-      <div class="map-filter-item">
-        <label for="map-kind-filter">店舗の種類</label>
-        <select id="map-kind-filter">
-          <option value="all">すべて</option>
-          <option value="shokuji">食事処</option>
-          <option value="izakaya">居酒屋</option>
-          <option value="hanbai">販売店</option>
-        </select>
-      </div>
-
-      <div class="map-filter-item">
-        <label for="map-food-filter">料理の種類</label>
-        <select id="map-food-filter">
-          <option value="all">すべて</option>
-          <option value="鯉">鯉料理</option>
-          <option value="馬刺し">馬刺し</option>
-          <option value="伊達鶏">伊達鶏</option>
-          <option value="うねめ牛">うねめ牛</option>
-          <option value="キャベツ餅">キャベツ餅</option>
-          <option value="いか人参">いか人参</option>
-          <option value="郷土料理">郷土料理</option>
-        </select>
-      </div>
-
-       <div class="map-filter-item map-filter-search">
-  <label for="map-shop-search">キーワード検索</label>
-
-  <div class="map-search-row">
-    <input
-      type="search"
-      id="map-shop-search"
-      placeholder="店舗名・料理名を検索"
-    >
-
-    <button type="button" id="map-search-button">
-      🔍 検索
-    </button>
-  </div>
-</div>
-
-      <p id="map-filter-result-count" class="map-filter-result-count">店舗情報を読み込み中...</p>
-      <button type="button" id="map-filter-reset">条件をリセット</button>
-    </div>
-
-    <div id="lit-info" hidden>
-      訪問した店舗をこの端末に保存しているよ。もう一度行きたいお店を確認できるよ。
-    </div>
-     <div class="tomori-map-frame">
-    <div id="main-map"></div>
- </div>
-
-<div class="map-list-heading">
-  <h3>お店一覧</h3>
-  <span>マーカーを押すと店舗情報が見られるよ</span>
-</div>
-    <div id="shop-list" class="shop-list" aria-live="polite">
-      <p class="shop-loading">店舗情報を読み込んでいます...</p>
-    </div>
-  </section>
-
-  <!-- ⑤ マイページ -->
-  <section id="screen-mypage" class="screen">
-    <header class="top between">
-      <h1>マイページ</h1>
-      <button class="more">•••</button>
-    </header>
-    <div class="pad">
-      <div class="profile">
-        <span class="avatar xl">G</span>
-        <h2>郡山グルメさん</h2>
-      </div>
-      <div class="stats" id="stats"></div>
-      <h3 class="grid-title">投稿</h3>
-      <div class="grid" id="my-posts"></div>
-    </div>
-  </section>
-
-  <!-- ⑥ 店舗レビュー -->
-  <section id="screen-review" class="screen">
-    <header class="top between">
-      <button class="chip-btn" data-go="home">← 戻る</button>
-      <h2>店舗レビュー</h2>
-      <div></div>
-    </header>
-    <div class="pad">
-      <p class="eyebrow">SHOP REVIEW</p>
-
-<h3>レビューするお店を選択</h3>
-<select id="review-shop-select">
-  <option value="">お店を選択してください</option>
-</select>
-      <h2 id="review-shop-name">店舗名</h2>
-      <div class="review-form">
-        <h3>お店の評価</h3>
-        <div class="review-stars">
-          <button type="button" data-rating="1">★</button>
-          <button type="button" data-rating="2">★</button>
-          <button type="button" data-rating="3">★</button>
-          <button type="button" data-rating="4">★</button>
-          <button type="button" data-rating="5">★</button>
-        </div>
-        <h3>お店の感想</h3>
-        <textarea id="review-comment" placeholder="お店の感想を書いてください..."></textarea>
-        <button class="btn-accent" id="review-submit">レビューを投稿する</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- 下部タブ -->
-  <nav class="tabbar" id="tabbar">
-    <button data-go="home" class="active">
-      <svg viewBox="0 0 24 24"><path d="m3 11 9-8 9 8"/><path d="M5 10v10h14V10M9 20v-6h6v6"/></svg>
-      ホーム
-    </button>
-    <button data-go="map">
-      <svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-      お店
-    </button>
-    <button class="qr" data-scan aria-label="QRコードを読み取る">
-      <span class="qr-circle">
-        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1"/></svg>
-      </span>
-      読み取り
-    </button>
-    <button data-go="discover">
-      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-      みつける
-    </button>
-    <button data-go="course">
-      <svg viewBox="0 0 24 24"><circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h3a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></svg>
-      コース
-    </button>
-  </nav>
-
-  <!-- 新しい投稿シート -->
-  <div class="backdrop" id="sheet-compose" hidden>
-    <section class="sheet">
-      <div class="grip"></div>
-      <div class="sheet-head">
-        <button data-close aria-label="閉じる">✕</button>
-        <h2>新しい投稿</h2>
-        <button class="share" id="share" disabled>シェア</button>
-      </div>
-      <div class="compose-row">
-        <img id="compose-preview" alt="">
-        <textarea id="compose-text" placeholder="郡山のおいしいをシェアしよう…"></textarea>
-      </div>
-      <p class="label">写真を選ぶ</p>
-      <div class="presets" id="presets"></div>
-      <label class="camera" for="photo">📷 カメラで撮影</label>
-      <input id="photo" type="file" accept="image/*" capture="environment" hidden>
     </section>
-  </div>
 
-  <!-- コース詳細シート -->
-  <div class="backdrop" id="sheet-detail" hidden>
-    <section class="sheet">
-      <div class="grip"></div>
-      <div class="sheet-head top-left">
-        <div>
-          <span class="badge">KORIYAMA LOCAL</span>
-          <h2 class="big">クリームボックス<br>さんぽ</h2>
+
+
+    <!-- =====================================
+       ② 旧みつける画面
+       下部メニューからは削除
+       既存JavaScriptとの互換性のため残す
+  ====================================== -->
+
+    <section id="screen-discover" class="screen">
+
+      <header class="top between">
+
+        <button class="chip-btn">
+          📍 郡山市 ▼
+        </button>
+
+        <div class="top-actions">
+
+          <button class="chip-btn round" aria-label="検索">
+            🔍
+          </button>
+
+          <button class="gear" data-go="mypage" aria-label="マイページ">
+            <svg viewBox="0 0 24 24">
+              <use href="#icon-gear" />
+            </svg>
+          </button>
+
         </div>
-        <button data-close class="chip-btn round" aria-label="閉じる">✕</button>
+
+      </header>
+
+      <div class="pad">
+
+        <p class="eyebrow">
+          近くのおいしいを発見
+        </p>
+
+        <h2 class="display">
+          郡山を、<br>
+          食べて歩こう。
+        </h2>
+
+        <div class="hero" id="hero">
+
+          <span class="badge">
+            郡山発祥
+          </span>
+
+          <div class="hero-text">
+
+            <h3>
+              ふわあま。<br>
+              クリームボックスさんぽ
+            </h3>
+
+            <p>
+              🚶 約35分 · 3スポット
+            </p>
+
+            <button class="btn-white" data-open="detail">
+              コースを見る <span>→</span>
+            </button>
+
+          </div>
+
+        </div>
+
+        <div class="section-head">
+
+          <h3>
+            郡山のソウルフード
+          </h3>
+
+          <button class="muted">
+            すべて見る
+          </button>
+
+        </div>
+
+        <div class="hscroll" id="soulfood-old"></div>
+
+        <div class="planner-card">
+
+          <div>
+            <p class="eyebrow lime">
+              AI COURSE PLANNER
+            </p>
+
+            <h3>
+              気分にぴったりの<br>
+              コースをつくろう
+            </h3>
+          </div>
+
+          <button class="spark" data-go="course" aria-label="コースをつくる">
+            ✦
+          </button>
+
+        </div>
+
       </div>
-      <div id="detail-spots"></div>
-      <button class="btn-dark" data-close>このコースを歩く <span>→</span></button>
+
     </section>
+
+
+
+    <!-- =====================================
+       ③ AIコース
+  ====================================== -->
+
+    <section id="screen-course" class="screen">
+
+      <header class="course-head">
+
+        <button class="gear" data-go="mypage" aria-label="マイページ">
+          <svg viewBox="0 0 24 24">
+            <use href="#icon-gear" />
+          </svg>
+        </button>
+
+        <span class="spark-box">
+          ✦
+        </span>
+
+        <p class="eyebrow lime">
+          AI COURSE PLANNER
+        </p>
+
+        <h1>
+          今の気分から、<br>
+          郡山コースをつくる。
+        </h1>
+
+        <p class="sub">
+          3つの質問に答えると、あなた向けの食べ歩きコースを提案します。
+        </p>
+
+      </header>
+
+
+      <div class="course-body">
+
+        <div id="questions"></div>
+
+        <button class="btn-accent" id="generate">
+          ✦ AIにコースを提案してもらう
+        </button>
+
+
+        <div class="shimmer-card" id="loading" hidden>
+          <div class="shimmer w66"></div>
+          <div class="shimmer w100"></div>
+          <div class="shimmer w80"></div>
+        </div>
+
+
+        <article class="result" id="result" hidden></article>
+
+
+        <p class="disclaimer">
+          デモ版の提案です。営業時間や定休日は各店舗の最新情報をご確認ください。
+        </p>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- =====================================
+       ④ 店舗マップ・GPS記録
+  ====================================== -->
+
+    <section id="screen-map" class="screen">
+
+      <header class="top between">
+
+        <h2>
+          郡山のお店を探す
+        </h2>
+
+        <button class="gear" data-go="mypage" aria-label="マイページ">
+          <svg viewBox="0 0 24 24">
+            <use href="#icon-gear" />
+          </svg>
+        </button>
+
+      </header>
+
+
+      <!-- 地図モード切り替え -->
+      <div class="map-mode-buttons">
+
+        <button class="active" type="button" data-map-mode="discover" aria-pressed="true">
+          🔍 お店を見つける
+        </button>
+
+        <button type="button" data-map-mode="lit" aria-pressed="false">
+          ✨ 訪問したお店
+        </button>
+
+      </div>
+
+
+      <!-- 店舗検索・絞り込み -->
+      <div class="map-filter-area" id="map-filter-area">
+
+        <div class="map-filter-item">
+
+          <label for="map-shop-kind">
+            店舗の種類
+          </label>
+
+          <select id="map-shop-kind">
+
+            <option value="all">すべて</option>
+            <option value="shokuji">食事処</option>
+            <option value="izakaya">居酒屋</option>
+            <option value="hanbai">販売店</option>
+
+          </select>
+
+        </div>
+
+
+        <div class="map-filter-item">
+
+          <label for="map-food-filter">
+            料理の種類
+          </label>
+
+          <select id="map-food-filter">
+
+            <option value="all">すべて</option>
+            <option value="鯉">鯉料理</option>
+            <option value="馬刺し">馬刺し</option>
+            <option value="伊達鶏">伊達鶏</option>
+            <option value="うねめ牛">うねめ牛</option>
+            <option value="キャベツ餅">キャベツ餅</option>
+            <option value="いか人参">いか人参</option>
+            <option value="郷土料理">郷土料理</option>
+
+          </select>
+
+        </div>
+
+
+        <div class="map-filter-item map-filter-search">
+
+          <label for="map-shop-search">
+            キーワード検索
+          </label>
+
+          <div class="map-search-row">
+
+            <input type="search" id="map-shop-search" placeholder="店舗名・料理名を検索">
+
+            <button type="button" id="map-search-button">
+              🔍 検索
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <p id="map-filter-result-count" class="map-filter-result-count">
+          店舗情報を読み込み中...
+        </p>
+
+
+        <button type="button" id="map-filter-reset">
+          条件をリセット
+        </button>
+
+      </div>
+
+
+      <!-- 訪問したお店の説明 -->
+      <div id="lit-info" hidden>
+        訪問した店舗をこの端末に保存しているよ。もう一度行きたいお店を確認できるよ。
+      </div>
+
+
+      <!-- GPS記録状態 -->
+      <div class="gps-status">
+
+        <span id="gps-status-icon">
+          📍
+        </span>
+
+        <div>
+
+          <strong>
+            GPS記録
+          </strong>
+
+          <p id="lit-status">
+            GPS記録は停止中
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <!-- GPS開始・停止ボタン -->
+      <div class="gps-buttons">
+
+        <button type="button" id="start-location-record">
+          📍 GPS記録を開始
+        </button>
+
+        <button type="button" id="stop-location-record" disabled>
+          ■ 記録を停止
+        </button>
+
+      </div>
+
+
+      <!-- Google Maps -->
+      <div class="tomori-map-frame">
+
+        <div id="main-map" style="width:100%; height:400px;"></div>
+
+      </div>
+
+
+      <!-- 店舗一覧 -->
+      <div class="map-list-heading">
+
+        <h3>
+          お店一覧
+        </h3>
+
+        <span>
+          マーカーを押すと店舗情報が見られるよ
+        </span>
+
+      </div>
+
+
+      <div id="shop-list" class="shop-list" aria-live="polite">
+
+        <p class="shop-loading">
+          店舗情報を読み込んでいます...
+        </p>
+
+      </div>
+
+    </section>
+
+
+
+    <!-- =====================================
+         ⑤ マイページ
+    ====================================== -->
+    <section id="screen-mypage" class="screen">
+      <header class="top between">
+        <h1>マイページ</h1>
+        <button class="more">•••</button>
+      </header>
+      <div class="pad">
+        <div class="profile">
+          <span class="avatar xl">G</span>
+          <h2>郡山グルメさん</h2>
+        </div>
+        <div class="stats" id="stats"></div>
+
+        <!-- コレクション（グルメ図鑑） -->
+        <h3 class="grid-title">コレクション</h3>
+        <button class="encyclopedia-card" data-go="zukan">
+          <span class="encyclopedia-icon">📖</span>
+          <span>
+            <strong>郡山グルメ図鑑</strong>
+            <small>郡山のご当地グルメを集めよう</small>
+          </span>
+          <span>›</span>
+        </button>
+
+        <!-- 訪問したお店 -->
+        <h3 class="grid-title">訪問したお店</h3>
+        <div id="my-visited-shops"></div>
+
+        <!-- プルダウン（アコーディオン）形式のログ -->
+        <details class="log-accordion">
+          <summary class="log-summary">
+            <span>これまでの足あと（ログ）</span>
+            <span class="log-arrow">▼</span>
+          </summary>
+          <div id="log-list" class="log-timeline"></div>
+        </details>
+
+        <h3 class="grid-title">投稿</h3>
+        <div class="grid" id="my-posts"></div>
+      </div>
+    </section>
+
+    <!-- =====================================
+         ⑥ グルメ図鑑
+    ====================================== -->
+    <section id="screen-zukan" class="screen">
+      <header class="top between">
+        <button class="chip-btn" data-go="mypage">← 戻る</button>
+        <h2>グルメ図鑑</h2>
+        <div></div>
+      </header>
+
+      <div class="pad">
+        <div class="zukan-heading">
+          <p class="eyebrow">KORIYAMA FOOD ENCYCLOPEDIA</p>
+          <h1>郡山の味を、<br>集めよう。</h1>
+          <p>郡山のご当地グルメを見て、食べて、記録しよう。</p>
+        </div>
+
+        <div class="encyclopedia-progress">
+          <strong>あなたのグルメ図鑑</strong>
+          <p>食べたグルメを記録して、図鑑を完成させよう。</p>
+        </div>
+
+        <div class="zukan-grid">
+          <article class="zukan-item">
+            <div class="zukan-image">🍞</div>
+            <h3>クリームボックス</h3>
+            <p>郡山のご当地パン</p>
+            <span class="zukan-status">未獲得</span>
+          </article>
+
+          <article class="zukan-item">
+            <div class="zukan-image">🍜</div>
+            <h3>郡山ブラック</h3>
+            <p>郡山のご当地ラーメン</p>
+            <span class="zukan-status">未獲得</span>
+          </article>
+
+          <article class="zukan-item">
+            <div class="zukan-image">🥩</div>
+            <h3>馬刺し</h3>
+            <p>福島の郷土料理</p>
+            <span class="zukan-status">未獲得</span>
+          </article>
+
+          <article class="zukan-item">
+            <div class="zukan-image">🥬</div>
+            <h3>キャベツ餅</h3>
+            <p>郡山の郷土料理</p>
+            <span class="zukan-status">未獲得</span>
+          </article>
+
+          <article class="zukan-item">
+            <div class="zukan-image">🐟</div>
+            <h3>鯉料理</h3>
+            <p>郡山の伝統的な食文化</p>
+            <span class="zukan-status">未獲得</span>
+          </article>
+
+          <article class="zukan-item">
+            <div class="zukan-image">🦑</div>
+            <h3>いか人参</h3>
+            <p>福島の郷土料理</p>
+            <span class="zukan-status">未獲得</span>
+          </article>
+
+          <article class="zukan-item">
+            <div class="zukan-image">🐓</div>
+            <h3>伊達鶏</h3>
+            <p>福島のブランド鶏</p>
+            <span class="zukan-status">未獲得</span>
+          </article>
+
+          <article class="zukan-item">
+            <div class="zukan-image">🐂</div>
+            <h3>うねめ牛</h3>
+            <p>郡山のブランド牛</p>
+            <span class="zukan-status">未獲得</span>
+          </article>
+        </div>
+      </div>
+    </section>
+
+
+
+    <!-- =====================================
+       ⑦ 店舗レビュー
+  ====================================== -->
+
+    <section id="screen-review" class="screen">
+
+      <header class="top between">
+
+        <button class="chip-btn" data-go="home">
+          ← 戻る
+        </button>
+
+        <h2>
+          店舗レビュー
+        </h2>
+
+        <div></div>
+
+      </header>
+
+      <div class="pad">
+
+        <p class="eyebrow">
+          SHOP REVIEW
+        </p>
+
+        <h3>レビューするお店を選択</h3>
+        <select id="review-shop-select">
+        <option value="">お店を選択してください</option>
+        </select>
+
+        <h2 id="review-shop-name">
+          店舗名
+        </h2>
+
+        <div class="review-form">
+
+          <h3>
+            お店の評価
+          </h3>
+
+          <div class="review-stars">
+            <button type="button" data-rating="1">★</button>
+            <button type="button" data-rating="2">★</button>
+            <button type="button" data-rating="3">★</button>
+            <button type="button" data-rating="4">★</button>
+            <button type="button" data-rating="5">★</button>
+          </div>
+
+          <h3>
+            お店の感想
+          </h3>
+
+          <textarea id="review-comment" placeholder="お店の感想を書いてください..."></textarea>
+
+          <button class="btn-accent" id="review-submit">
+            レビューを投稿する
+          </button>
+
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =====================================
+       下部タブ
+       ホーム・お店・読み取り・コース・マイページ
+  ====================================== -->
+
+    <nav class="tabbar" id="tabbar">
+
+      <button data-go="home" class="active">
+        <svg viewBox="0 0 24 24">
+          <path d="m3 11 9-8 9 8" />
+          <path d="M5 10v10h14V10M9 20v-6h6v6" />
+        </svg>
+        ホーム
+      </button>
+
+      <button data-go="map">
+        <svg viewBox="0 0 24 24">
+          <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+          <circle cx="12" cy="10" r="2.5" />
+        </svg>
+        お店
+      </button>
+
+      <button class="qr" data-scan aria-label="QRコードを読み取る">
+
+        <span class="qr-circle">
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="3" width="7" height="7" rx="1" />
+            <rect x="14" y="3" width="7" height="7" rx="1" />
+            <rect x="3" y="14" width="7" height="7" rx="1" />
+            <path d="M14 14h3v3h-3zM20 14v3M14 20h3M20 20h1" />
+          </svg>
+        </span>
+        読み取り
+      </button>
+
+
+      <button data-go="course">
+        <svg viewBox="0 0 24 24">
+          <circle cx="6" cy="19" r="2" />
+          <circle cx="18" cy="5" r="2" />
+          <path d="M8 19h3a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7" />
+        </svg>
+        コース
+      </button>
+
+      <button data-go="mypage">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 21a8 8 0 0 1 16 0" />
+        </svg>
+        マイページ
+      </button>
+    </nav>
+
+    <!-- =====================================
+       旧投稿シート
+       既存script.jsとの互換性のため残す
+  ====================================== -->
+
+    <div class="backdrop" id="sheet-compose" hidden>
+
+      <section class="sheet">
+
+        <div class="grip"></div>
+
+        <div class="sheet-head">
+
+          <button data-close aria-label="閉じる">
+            ✕
+          </button>
+
+          <h2>
+            新しい投稿
+          </h2>
+
+          <button class="share" id="share" disabled>
+            シェア
+          </button>
+
+        </div>
+
+        <div class="compose-row">
+
+          <img id="compose-preview" alt="">
+
+          <textarea id="compose-text" placeholder="郡山のおいしいをシェアしよう…"></textarea>
+
+        </div>
+
+        <p class="label">
+          写真を選ぶ
+        </p>
+
+        <div class="presets" id="presets"></div>
+
+        <label class="camera" for="photo">
+          📷 カメラで撮影
+        </label>
+
+        <input id="photo" type="file" accept="image/*" capture="environment" hidden>
+      </section>
+    </div>
+
+    <!-- =====================================
+       コース詳細シート
+  ====================================== -->
+
+    <div class="backdrop" id="sheet-detail" hidden>
+
+      <section class="sheet">
+
+        <div class="grip"></div>
+
+        <div class="sheet-head top-left">
+
+          <div>
+
+            <span class="badge">
+              KORIYAMA LOCAL
+            </span>
+
+            <h2 class="big">
+              クリームボックス<br>
+              さんぽ
+            </h2>
+
+          </div>
+
+          <button data-close class="chip-btn round" aria-label="閉じる">
+            ✕
+          </button>
+        </div>
+
+        <div id="detail-spots"></div>
+
+        <button class="btn-dark" data-close>
+          このコースを歩く <span>→</span>
+        </button>
+      </section>
+    </div>
+
+    <!-- =====================================
+       QRスキャナー
+  ====================================== -->
+
+    <div class="scanner" id="scanner" hidden>
+
+      <div id="reader"></div>
+
+      <div class="scan-frame"></div>
+
+      <p class="scan-msg" id="scan-msg">
+        QRコードを枠に合わせてください
+      </p>
+
+      <p id="scan-result"></p>
+
+      <button class="scan-close" id="scan-close">
+        ✕ 閉じる
+      </button>
+    </div>
   </div>
+  <!-- =====================================
+     JavaScript読み込み
+====================================== -->
 
-  <!-- QRスキャナー -->
-  <div class="scanner" id="scanner" hidden>
-    <div id="reader"></div>
-    <div class="scan-frame"></div>
-    <p class="scan-msg" id="scan-msg">QRコードを枠に合わせてください</p>
-    <p id="scan-result"></p>
-    <button class="scan-close" id="scan-close">✕ 閉じる</button>
-  </div>
+  <!-- QR読み取りライブラリ -->
+  <script src="https://unpkg.com/html5-qrcode"></script>
 
-</div>
+  <!-- 既存機能 -->
+  <script src="script.js"></script>
 
-<!-- 既存機能用JavaScript -->
-<!-- QR読み取り -->
-<script src="https://unpkg.com/html5-qrcode"></script>
+  <!-- 地図・GPS機能 -->
+  <script src="js/map.js"></script>
 
-<!-- 既存機能 -->
-<script src="script.js"></script>
-
-<!-- ともりの地図機能 -->
-<script src="js/map.js"></script>
-
-<!-- Google Maps JavaScript API -->
-<script
-  async
-  defer
-  src="https://maps.googleapis.com/maps/api/js?language=ja&key=AIzaSyAcQIIwRoV8wZMOAmH6nGPOpEw2fXiodzU&libraries=geometry,places&callback=initMapCallback">
-</script>
-<!-- Google Maps JavaScript APIは読み込まない -->
+  <!-- Google Maps JavaScript API -->
+  <!-- YOUR_GOOGLE_MAPS_API_KEYを自分のAPIキーに置き換える -->
+  <script async defer
+    src="https://maps.googleapis.com/maps/api/js?language=ja&key=AIzaSyAcQIIwRoV8wZMOAmH6nGPOpEw2fXiodzU&libraries=geometry,places&callback=initMap">
+    </script>
 
 </body>
+
 </html>

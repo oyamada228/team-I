@@ -31,8 +31,25 @@ const state = {
   review: {
     rating: 0,
     comment: ""
-  },
+},
+logs: [
+  ],
 };
+
+// 保存済みのログがあれば読み込み、なければ初期データを使う
+const savedLogs = localStorage.getItem("gochitama_logs");
+if (savedLogs) {
+  try {
+    state.logs = JSON.parse(savedLogs);
+  } catch (e) {
+    console.error("ログの読み込みに失敗しました", e);
+  }
+}
+
+// ログをブラウザに保存する関数
+function saveLogs() {
+  localStorage.setItem("gochitama_logs", JSON.stringify(state.logs));
+}
 
 const TAGS = ["#クリームボックス", "#郡山ブラック", "#駅前ランチ", "#ごちそうさま"];
 
@@ -189,6 +206,16 @@ function submitPost() {
     id: Date.now(), user: "あなた", avatar: "G", place: "郡山市",
     image: state.compose.image, caption: text, time: "たった今",
   });
+  const today = new Date().toLocaleDateString("ja-JP");
+  state.logs.unshift({
+    id: Date.now(),
+    type: "post",
+    shop: "郡山市",
+    rating: 0,
+    comment: text,
+    date: today,
+  });
+  saveLogs();
   state.compose.text = "";
   $("#compose-text").value = "";
   closeSheets();
@@ -256,28 +283,11 @@ async function generateCourse() {
     // ① ブラウザから現在地を取得
     const currentPos = await getCurrentLocation();
 
-    // // ② 「登録店舗から選ぶ」場合は、外部APIから最新の店舗一覧を取得する
-    // let shops = [];
-    // if (source === "登録店舗から選ぶ") {
-    //   const shopsRes = await fetch(`${API_BASE_URL}/Shops`);
-    //   if (!shopsRes.ok) throw new Error(`Shops API: ${shopsRes.status}`);
-    //   const rawShops = await shopsRes.json();
-
-    //   // 配列そのものか、オブジェクト内のどのキーに配列が入っていても自動で見つける
-    //   if (Array.isArray(rawShops)) {
-    //     shops = rawShops;
-    //   } else if (rawShops && typeof rawShops === "object") {
-    //     const arrayValue = Object.values(rawShops).find((v) => Array.isArray(v));
-    //     if (arrayValue) shops = arrayValue;
-    //   }
-    //   console.log("取得した登録店舗数:", shops.length, "生データ:", rawShops);
-    // }
-
     // ② 「登録店舗から選ぶ」場合は、APIから取得（繋がらない場合はローカル仮データを使用）
     let shops = [];
     if (source === "登録店舗から選ぶ") {
       try {
-        // 3秒でタイムアウトさせて待ち時間を短くする
+        // 10秒でタイムアウトさせて待ち時間を短くする
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 10000);
 
@@ -592,6 +602,38 @@ function renderMyPage() {
   $("#my-posts").innerHTML = state.posts.slice(0, 6).map((p) => `<img src="${esc(p.image)}" alt="">`).join("");
   $$("#stats b").forEach((b) => countUp(b, Number(b.textContent)));
 }
+
+/* =========================================================
+   ⑤ ログ
+   ========================================================= */
+function renderLog() {
+  const list = $("#log-list");
+  if (!list) return;
+
+  if (state.logs.length === 0) {
+    list.innerHTML = `<p class="log-empty">まだログがありません。<br>QRコードの読み取りや投稿で記録が残ります。</p>`;
+    return;
+  }
+
+  list.innerHTML = state.logs.map((item) => {
+    const isVisit = item.type === "visit";
+    const stars = isVisit && item.rating > 0
+      ? `<div class="log-stars">${"★".repeat(item.rating)}${"☆".repeat(5 - item.rating)}</div>`
+      : "";
+
+    return `
+      <article class="log-item">
+        <div class="log-head">
+          <span class="log-badge ${isVisit ? "review" : ""}">${isVisit ? "QR訪問・レビュー" : "グルメ投稿"}</span>
+          <span class="log-date">${esc(item.date)}</span>
+        </div>
+        <h3>${esc(item.shop)}</h3>
+        ${stars}
+        <p>${esc(item.comment)}</p>
+      </article>
+    `;
+  }).join("");
+}
 /* ---------- 店舗レビュー ---------- */
 
 function submitReview() {
@@ -613,6 +655,17 @@ function submitReview() {
         "評価：" + rating + "点\n" +
         "感想：" + comment
     );
+
+    const shopName = $("#review-shop-name").textContent || "登録店舗";
+    state.logs.unshift({
+      id: Date.now(),
+      type: "visit",
+      shop: shopName,
+      rating: rating,
+      comment: comment,
+      date: new Date().toLocaleDateString("ja-JP"),
+    });
+    saveLogs();
 
     // 入力内容をリセット
     state.review.rating = 0;
@@ -769,6 +822,7 @@ renderDiscover();
 renderQuestions();
 renderCompose();
 renderMyPage();
+renderLog();
 
 function countUp(el, to, ms = 600) {
   const start = performance.now();
