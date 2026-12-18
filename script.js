@@ -119,7 +119,10 @@ function showScreen(name) {
   $$(".screen").forEach((el) => el.classList.toggle("active", el.id === `screen-${name}`));
   $$("#tabbar button").forEach((b) => b.classList.toggle("active", b.dataset.go === name));
   window.scrollTo(0, 0);
-  if (name === "mypage") renderMyPage();
+  if (name === "mypage") {
+    renderMyPage();
+    renderLog(); // ← マイページを開いたときに最新のログを描画
+  }
   if (name === "review") loadShops();
 
   // 地図画面を開いたときだけ地図を初期化（map.js 側で二重生成を防止）
@@ -127,6 +130,7 @@ function showScreen(name) {
     window.initMainMap();
   }
 }
+
 
 // 店舗一覧を取得する
 async function loadShops() {
@@ -606,6 +610,8 @@ function renderMyPage() {
 /* =========================================================
    ⑤ ログ
    ========================================================= */
+let showAllLogs = false;
+
 function renderLog() {
   const list = $("#log-list");
   if (!list) return;
@@ -615,7 +621,11 @@ function renderLog() {
     return;
   }
 
-  list.innerHTML = state.logs.map((item) => {
+  // 11件以上あり、まだ「すべて表示」が押されていない場合は先頭10件に絞る
+  const isTruncated = !showAllLogs && state.logs.length > 10;
+  const visibleLogs = isTruncated ? state.logs.slice(0, 10) : state.logs;
+
+  let html = visibleLogs.map((item) => {
     const isVisit = item.type === "visit";
     const stars = isVisit && item.rating > 0
       ? `<div class="log-stars">${"★".repeat(item.rating)}${"☆".repeat(5 - item.rating)}</div>`
@@ -633,12 +643,43 @@ function renderLog() {
       </article>
     `;
   }).join("");
-}
-/* ---------- 店舗レビュー ---------- */
 
+  // 11個目の位置に「すべて表示」ボタンを追加
+  if (isTruncated) {
+    html += `
+      <button type="button" class="log-more-btn" id="btn-show-all-logs">
+        すべて表示（全${state.logs.length}件）
+      </button>
+    `;
+  }
+
+  list.innerHTML = html;
+
+  // ボタンクリックで11件目以降を展開
+  const moreBtn = $("#btn-show-all-logs");
+  if (moreBtn) {
+    moreBtn.addEventListener("click", () => {
+      showAllLogs = true;
+      renderLog();
+    });
+  }
+}
+
+/* ---------- 店舗レビュー ---------- */
 function submitReview() {
+    const select = $("#review-shop-select");
+    const selectedOption = select ? select.options[select.selectedIndex] : null;
+    const shopName = (selectedOption && select.value)
+        ? selectedOption.textContent.trim()
+        : ($("#review-shop-name")?.textContent.trim() || "");
+
     const rating = state.review.rating;
     const comment = $("#review-comment").value.trim();
+
+    if (!shopName || shopName === "店舗名" || shopName === "お店を選択してください") {
+        alert("レビューするお店を選択してください。");
+        return;
+    }
 
     if (rating === 0) {
         alert("星評価を選択してください。");
@@ -652,11 +693,11 @@ function submitReview() {
 
     alert(
         "レビューを投稿しました！\n" +
+        "店舗：" + shopName + "\n" +
         "評価：" + rating + "点\n" +
         "感想：" + comment
     );
 
-    const shopName = $("#review-shop-name").textContent || "登録店舗";
     state.logs.unshift({
       id: Date.now(),
       type: "visit",
@@ -666,8 +707,10 @@ function submitReview() {
       date: new Date().toLocaleDateString("ja-JP"),
     });
     saveLogs();
+    renderLog(); // ログ一覧を即座に更新
 
     // 入力内容をリセット
+    if (select) select.value = "";
     state.review.rating = 0;
     state.review.comment = "";
     $("#review-comment").value = "";
