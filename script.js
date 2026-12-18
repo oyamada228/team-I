@@ -272,6 +272,10 @@ function renderQuestions() {
 }
 
 function getCurrentLocation() {
+  // ★今だけ強制的に郡山駅を現在地として返す（テスト用）
+  return Promise.resolve({ lat: 37.3981, lng: 140.3886 });
+
+  /* ← 本番（実際のGPS取得）に戻すときは上の1行を消して、ここのコメントを外す
   return new Promise((resolve) => {
     if (!navigator.geolocation) {
       resolve({ lat: 37.3981, lng: 140.3886 }); // 非対応ブラウザ用
@@ -288,7 +292,9 @@ function getCurrentLocation() {
       { timeout: 5000 }
     );
   });
+  */
 }
+
 
 async function generateCourse() {
   const btn = $("#generate");
